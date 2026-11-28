@@ -16,10 +16,9 @@ window.SITE = {
     cloudflareToken: ""
   },
   seo: {
-    title: "Jprints3D — 3D printed helmets, props & cosplay",
-    titleWithVote: "Jprints3D | Vote for Emerging Content Creator of the Year",
+    title: "Jprints3D | 3D Printed Helmets, Props & Cosplay",
     description:
-      "3D printed helmets, props and cosplay from Jprints3D. Watch on YouTube, shop inspired pieces, and find partner links."
+      "Watch my builds on TikTok, YouTube, Instagram & Facebook, grab my favorite 3D printing gear, and vote for me for Emerging Content Creator of the Year."
   },
   profile: {
     name: "Jprints3D",
@@ -31,12 +30,12 @@ window.SITE = {
     enabled: true,
     hideAfter: "2027-01-14",
     hideAfterZone: "America/Los_Angeles",
-    /* Countdown stays off until an official public close date and time
-     * (with timezone) is published on 3dprintingindustry.com. Then set
-     * voteDeadline to an ISO string with offset, e.g. "2027-01-14T23:59:59-08:00",
-     * and flip countdownEnabled to true. */
-    countdownEnabled: false,
-    voteDeadline: "",
+    /* voteDeadline is the end of the main countdown (Pacific). After that,
+     * a final-day countdown of finalDayHours runs, then the card can hide.
+     * Jacob confirmed the first close is the night of Jan 13, 2027. */
+    countdownEnabled: true,
+    voteDeadline: "2027-01-13T23:59:59-08:00",
+    finalDayHours: 24,
     title: "Vote Jprints3D",
     subtitle: "2026 3D Printing Industry Awards | Emerging Content Creator of the Year",
     url: "https://3dprintingindustry.com/news/voting-opens-for-the-2026-3d-printing-industry-awards-meet-this-years-nominees-256219/",

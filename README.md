@@ -18,7 +18,7 @@ Useful flags inside `window.SITE`:
 | Flag | What it does |
 |---|---|
 | `vote.enabled` | Hide the Vote card immediately. It also hides automatically after `vote.hideAfter` (`2027-01-14`, end of day in America/Los_Angeles). |
-| `vote.countdownEnabled` / `vote.voteDeadline` | Live “Voting closes in …” countdown on the Vote card. Leave off until an official close date and time (with timezone) is published. |
+| `vote.countdownEnabled` / `vote.voteDeadline` / `vote.finalDayHours` | Live countdown on the Vote card. After `voteDeadline`, a final-day timer of `finalDayHours` (24) runs, then the card hides. |
 | `shop.enabled` | Show the Shop button and product cards. Keep this `false` until the J Prints storefront is public (it was still “Opening soon” when this draft was built). |
 | `levelwise.enabled` | Hide or show the Levelwise app card. |
 | `affiliates` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
@@ -42,7 +42,7 @@ The total near the top and the count on each major-platform button come from `da
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128i`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128j`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`

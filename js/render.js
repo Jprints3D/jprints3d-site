@@ -76,19 +76,46 @@
     return ICONS[name] || ICONS.external;
   }
 
-  function todayInZone(timeZone) {
+  function nowMs() {
+    if (typeof window !== "undefined" && typeof window.__voteNow === "function") {
+      var n = window.__voteNow();
+      if (typeof n === "number" && isFinite(n)) return n;
+    }
+    return Date.now();
+  }
+
+  function todayInZone(timeZone, now) {
     return new Intl.DateTimeFormat("en-CA", {
       timeZone: timeZone || "America/Los_Angeles",
       year: "numeric",
       month: "2-digit",
       day: "2-digit"
-    }).format(new Date());
+    }).format(now != null ? new Date(now) : new Date(nowMs()));
   }
 
-  function isVoteVisible(vote) {
+  /* End of the optional final-day countdown: voteDeadline + finalDayHours. */
+  function voteFinalDeadlineMs(vote) {
+    if (!vote || !vote.voteDeadline) return NaN;
+    var start = Date.parse(vote.voteDeadline);
+    if (isNaN(start)) return NaN;
+    var hours = vote.finalDayHours;
+    if (hours == null || hours === "") hours = 24;
+    hours = Number(hours);
+    if (!isFinite(hours) || hours < 0) hours = 0;
+    return start + hours * 3600000;
+  }
+
+  function isVoteVisible(vote, now) {
     if (!vote || !vote.enabled) return false;
+    if (now == null) now = nowMs();
+    /* When the live countdown is on, hide only after the final deadline so a
+     * date-only hideAfter cannot drop the card early (for example at 00:00 UTC). */
+    if (vote.countdownEnabled && vote.voteDeadline) {
+      var end = voteFinalDeadlineMs(vote);
+      if (!isNaN(end)) return now <= end;
+    }
     if (vote.hideAfter) {
-      var today = todayInZone(vote.hideAfterZone || "America/Los_Angeles");
+      var today = todayInZone(vote.hideAfterZone || "America/Los_Angeles", now);
       if (today > vote.hideAfter) return false;
     }
     return true;
@@ -171,8 +198,7 @@
 
   function setSeo(voteOn) {
     var seo = site.seo || {};
-    var title = voteOn && seo.titleWithVote ? seo.titleWithVote : seo.title;
-    if (title) document.title = title;
+    if (seo.title) document.title = seo.title;
     var desc = document.querySelector('meta[name="description"]');
     if (desc && seo.description) desc.setAttribute("content", seo.description);
   }
@@ -342,7 +368,7 @@
     );
   }
 
-  function formatVoteRemaining(ms) {
+  function formatVoteRemaining(ms, withSeconds) {
     var total = Math.max(0, Math.floor(ms / 1000));
     var days = Math.floor(total / 86400);
     var hours = Math.floor((total % 86400) / 3600);
@@ -352,8 +378,29 @@
     if (days > 0) parts.push(days + "d");
     if (days > 0 || hours > 0) parts.push(hours + "h");
     parts.push(mins + "m");
-    if (days === 0 && hours === 0) parts.push(secs + "s");
+    if (withSeconds || (days === 0 && hours === 0)) parts.push(secs + "s");
     return parts.join(" ");
+  }
+
+  function voteCountdownPhase(vote, now) {
+    if (!vote || !vote.countdownEnabled || !vote.voteDeadline) return null;
+    var first = Date.parse(vote.voteDeadline);
+    if (isNaN(first)) return null;
+    if (now == null) now = nowMs();
+    var finalEnd = voteFinalDeadlineMs(vote);
+    if (now <= first) {
+      return {
+        phase: "main",
+        text: "Voting closes in " + formatVoteRemaining(first - now, false)
+      };
+    }
+    if (now <= finalEnd) {
+      return {
+        phase: "final",
+        text: "Final day to vote: " + formatVoteRemaining(finalEnd - now, true) + " left"
+      };
+    }
+    return { phase: "closed", text: "Voting closed", closed: true };
   }
 
   var voteCountdownTimer = 0;
@@ -365,20 +412,20 @@
     }
     var el = root.querySelector(".vote-countdown");
     if (!el) return;
-    var deadline = Date.parse(el.getAttribute("data-deadline") || "");
-    if (isNaN(deadline)) {
-      el.parentNode && el.parentNode.removeChild(el);
-      return;
-    }
+    var vote = site.vote || {};
     function tick() {
-      var ms = deadline - Date.now();
-      if (ms <= 0) {
-        el.textContent = "Voting closed";
+      var phase = voteCountdownPhase(vote, nowMs());
+      if (!phase) {
+        if (el.parentNode) el.parentNode.removeChild(el);
         window.clearInterval(voteCountdownTimer);
         voteCountdownTimer = 0;
         return;
       }
-      el.textContent = "Voting closes in " + formatVoteRemaining(ms);
+      el.textContent = phase.text;
+      if (phase.closed) {
+        window.clearInterval(voteCountdownTimer);
+        voteCountdownTimer = 0;
+      }
     }
     tick();
     voteCountdownTimer = window.setInterval(tick, 1000);
@@ -751,6 +798,15 @@
     }
     document.body.removeChild(input);
   }
+
+  window.__voteCountdown = {
+    nowMs: nowMs,
+    voteFinalDeadlineMs: voteFinalDeadlineMs,
+    voteCountdownPhase: voteCountdownPhase,
+    isVoteVisible: isVoteVisible,
+    formatVoteRemaining: formatVoteRemaining,
+    startVoteCountdown: startVoteCountdown
+  };
 
   injectAnalytics();
   if (page === "media-kit") {
