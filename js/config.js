@@ -178,11 +178,13 @@ window.SITE = {
       imageAlt: "BIQU build plates"
     },
     {
-      title: "3D Printing Super Glue",
-      subtitle: "",
+      title: "ARKA Super Glue",
+      subtitle: "3D printing super glue",
       url: "https://link.amazon/B02BHwIcc",
-      image: "assets/partners/super-glue.jpg",
-      imageAlt: "3D printing super glue"
+      /* Official blue wordmark from arka-biotech.de (fileadmin/Bilder/startseite/ARKA_logo_blau.png) on a light tile */
+      image: "assets/partners/arka-logo.png",
+      imageAlt: "ARKA",
+      imageTile: "light"
     },
     {
       title: "SWA Sabers",
