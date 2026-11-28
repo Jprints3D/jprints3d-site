@@ -36,11 +36,12 @@ window.SITE = {
     countdownEnabled: true,
     voteDeadline: "2027-01-13T23:59:59-08:00",
     finalDayHours: 24,
-    title: "Vote Jprints3D",
-    subtitle: "2026 3D Printing Industry Awards | Emerging Content Creator of the Year",
-    url: "https://3dprintingindustry.com/news/voting-opens-for-the-2026-3d-printing-industry-awards-meet-this-years-nominees-256219/",
-    image: "assets/vote-badge.png",
-    imageAlt: "Nominated for Emerging Content Creator of the Year at the 2026 3D Printing Industry Awards"
+    eyebrow: "Nominee",
+    lead: "Vote for me",
+    title: "Emerging Content Creator of the Year",
+    subtitle: "2026 3D Printing Industry Awards",
+    cta: "Vote now",
+    url: "https://3dprintingindustry.com/news/voting-opens-for-the-2026-3d-printing-industry-awards-meet-this-years-nominees-256219/"
   },
   featuredShort: {
     enabled: false,

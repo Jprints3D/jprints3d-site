@@ -334,27 +334,63 @@
     );
   }
 
+  function voteTrophyIcon() {
+    return (
+      '<svg class="vote-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+        '<path fill="currentColor" d="M12.75 11.25h-1.1c-2.9 0-5.15 2.4-5.15 5.5 0 4.35 2.85 7.35 7.35 8.2l.7-2.55c-2.95-.55-4.8-2.45-4.8-5.65 0-1.4.95-2.35 2.15-2.35h.85v-3.15z"/>' +
+        '<path fill="currentColor" d="M35.25 11.25h1.1c2.9 0 5.15 2.4 5.15 5.5 0 4.35-2.85 7.35-7.35 8.2l-.7-2.55c2.95-.55 4.8-2.45 4.8-5.65 0-1.4-.95-2.35-2.15-2.35h-.85v-3.15z"/>' +
+        '<path fill="currentColor" d="M15.25 8.25h17.5c.97 0 1.75.78 1.75 1.75v2.6c0 7.05-4.55 12.15-10.5 12.15S13.5 19.65 13.5 12.6V10c0-.97.78-1.75 1.75-1.75z"/>' +
+        '<path fill="currentColor" d="M21.5 25.75h5v1.85h-5z"/>' +
+        '<path fill="currentColor" d="M22.35 27.6h3.3v4.15h-3.3z"/>' +
+        '<path fill="currentColor" d="M18.25 31.75h11.5c.55 0 1 .45 1 1v1.4h-13.5v-1.4c0-.55.45-1 1-1z"/>' +
+        '<path fill="currentColor" d="M15.25 35.15h17.5c.69 0 1.25.56 1.25 1.25v1.85c0 .69-.56 1.25-1.25 1.25h-17.5c-.69 0-1.25-.56-1.25-1.25v-1.85c0-.69.56-1.25 1.25-1.25z"/>' +
+      "</svg>"
+    );
+  }
+
+  function voteCtaArrow() {
+    return (
+      '<svg class="vote-cta-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+        '<path fill="currentColor" d="M3 7.25h7.19L7.22 4.28l1.06-1.06L13.25 8l-4.97 4.78-1.06-1.06 2.97-2.97H3z"/>' +
+      "</svg>"
+    );
+  }
+
   function renderVote(voteOn) {
     var vote = site.vote || {};
     if (!voteOn) return "";
+    var eyebrow = vote.eyebrow || "Nominee";
+    var lead = vote.lead || "Vote for me";
+    var title = vote.title || "Emerging Content Creator of the Year";
+    var subtitle = vote.subtitle || "2026 3D Printing Industry Awards";
+    var cta = vote.cta || "Vote now";
     return (
       '<a class="card card-vote"' +
       linkAttrs(vote.url) +
       ">" +
-      (vote.image
-        ? '<img src="' +
-          attr(asset(vote.image)) +
-          '" alt="' +
-          escapeHtml(vote.imageAlt || "") +
-          '" width="80" height="80">'
-        : "") +
-      '<span class="card-copy"><span class="card-title">' +
-      escapeHtml(vote.title || "Vote") +
-      '</span><span class="card-sub">' +
-      escapeHtml(vote.subtitle || "") +
+      '<span class="vote-top">' +
+      '<span class="vote-mark">' +
+      voteTrophyIcon() +
       "</span>" +
+      '<span class="vote-eyebrow">' +
+      escapeHtml(eyebrow) +
+      "</span></span>" +
+      '<span class="card-copy">' +
+      '<span class="card-title">' +
+      '<span class="vote-lead">' +
+      escapeHtml(lead) +
+      "</span>" +
+      escapeHtml(title) +
+      "</span>" +
+      '<span class="card-sub">' +
+      escapeHtml(subtitle) +
+      "</span></span>" +
+      '<span class="vote-footer">' +
       renderVoteCountdown(vote) +
-      "</span></a>"
+      '<span class="vote-cta">' +
+      escapeHtml(cta) +
+      voteCtaArrow() +
+      "</span></span></a>"
     );
   }
 

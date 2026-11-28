@@ -42,7 +42,7 @@ The total near the top and the count on each major-platform button come from `da
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128j`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128k`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`
@@ -97,4 +97,4 @@ Remind Jacob (do not do this unless asked):
 
 ## License notes
 
-The official **Download on the App Store** badge is Apple’s artwork and must stay unmodified. The JP monogram, vote badge, and partner thumbnails are included so the site does not hotlink Beacons.
+The official **Download on the App Store** badge is Apple’s artwork and must stay unmodified. The JP monogram and partner thumbnails are included so the site does not hotlink Beacons.
