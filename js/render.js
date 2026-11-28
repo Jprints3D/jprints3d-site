@@ -1,0 +1,556 @@
+/* Renders the links page and media kit from window.SITE in js/config.js.
+ * Bump ?v= on this file in the HTML after edits. */
+(function () {
+  "use strict";
+
+  var site = window.SITE;
+  var root = document.getElementById("app");
+  if (!site || !root) return;
+
+  var base = document.body.getAttribute("data-base") || "";
+  var page = document.body.getAttribute("data-page") || "home";
+
+  var ICONS = {
+    youtube:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.54 3.6 12 3.6 12 3.6s-7.54 0-9.38.46A3.02 3.02 0 0 0 .5 6.2 31.8 31.8 0 0 0 0 12a31.8 31.8 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14C4.46 20.4 12 20.4 12 20.4s7.54 0 9.38-.46a3.02 3.02 0 0 0 2.12-2.14A31.8 31.8 0 0 0 24 12a31.8 31.8 0 0 0-.5-5.8zM9.75 15.57V8.43L15.84 12l-6.09 3.57z"/></svg>',
+    tiktok:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.7 3c.06 1.3.54 2.62 1.48 3.54.94.94 2.27 1.37 3.57 1.51v3.4a8.6 8.6 0 0 1-3.55-.82 8.3 8.3 0 0 1-1.37-.79v7.4c-.07 1.19-.46 2.36-1.14 3.33A5.17 5.17 0 0 1 8.7 20.3a5.2 5.2 0 0 1-3.45-.87 5.37 5.37 0 0 1-2.09-3.07v-.01a8.4 8.4 0 0 1 2.18-4.2 5.7 5.7 0 0 1 5.2-1.45v3.76a2.9 2.9 0 0 0-2.55.31 2.66 2.66 0 0 0-1.15 1.48c-.18.43-.13.9-.12 1.36.2 1.39 1.54 2.55 3 2.43a2.55 2.55 0 0 0 2.34-1.36c.16-.28.34-.57.35-.9.08-1.51.05-3.02.06-4.53.01-3.41-.01-6.81.02-10.22h3.51z"/></svg>',
+    instagram:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H8zm9.2 1.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 2a1.8 1.8 0 1 0 1.8 1.8A1.8 1.8 0 0 0 12 10.2z"/></svg>',
+    x:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 3.25h3.31l-7.23 8.26 8.51 11.24h-6.59l-4.71-6.23-5.41 6.23H2.74l7.73-8.84L1.25 3.25h6.83l4.25 5.62 5.91-5.62zm-1.16 17.52h1.83L7.08 5.13H5.12l11.96 15.64z"/></svg>',
+    threads:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>',
+    facebook:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z"/></svg>',
+    discord:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.6 5.3A16.8 16.8 0 0 0 14.5 4l-.2.4c1.5.4 2.9 1 4.2 1.8A13.7 13.7 0 0 0 6.3 6.2C7.6 5.4 9 4.8 10.5 4.4L10.3 4A16.5 16.5 0 0 0 5.4 5.3C2.5 9.4 1.8 13.4 2.1 17.3c1.9 1.4 3.8 2.3 5.6 2.8l.7-1.2a11 11 0 0 1-1.8-.8l.4-.3c3.4 1.6 7.1 1.6 10.4 0l.4.3c-.6.3-1.2.6-1.8.8l.7 1.2c1.8-.5 3.7-1.4 5.6-2.8.4-4.5-.7-8.5-3.7-12zm-9.4 9.3c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2zm6.4 0c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2z"/></svg>',
+    mail:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.2l8 5.3 8-5.3V7H4zm16 10V9.5l-7.4 4.9a1 1 0 0 1-1.2 0L4 9.5V17h16z"/></svg>',
+    external:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14V4zM5 6h6v2H7v10h10v-4h2v6H5V6z"/></svg>',
+    shop:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4h10l1 4h2v2h-1.1l-1.6 9.2A2 2 0 0 1 15.3 21H8.7a2 2 0 0 1-2-1.8L5.1 10H4V8h2l1-4zm.4 6-.8 5h10.8l-.8-5H7.4zM9 4l-.5 4h7L15 4H9z"/></svg>'
+  };
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function asset(path) {
+    if (!path) return "";
+    if (/^(https?:|data:|mailto:)/i.test(path)) return path;
+    return base + path;
+  }
+
+  function isHttpUrl(url) {
+    return /^(https?:)?\/\//i.test(url || "");
+  }
+
+  function isSafeUrl(url) {
+    if (!url) return false;
+    if (url.charAt(0) === "/" && url.charAt(1) !== "/") return true;
+    return /^(https?:\/\/|mailto:)/i.test(url);
+  }
+
+  function attr(url) {
+    return escapeHtml(url);
+  }
+
+  function linkAttrs(url) {
+    if (!isSafeUrl(url)) return "";
+    var extra = isHttpUrl(url)
+      ? ' target="_blank" rel="noopener noreferrer"'
+      : "";
+    return ' href="' + attr(url) + '"' + extra;
+  }
+
+  function icon(name) {
+    return ICONS[name] || ICONS.external;
+  }
+
+  function todayInZone(timeZone) {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: timeZone || "America/Los_Angeles",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+  }
+
+  function isVoteVisible(vote) {
+    if (!vote || !vote.enabled) return false;
+    if (vote.hideAfter) {
+      var today = todayInZone(vote.hideAfterZone || "America/Los_Angeles");
+      if (today > vote.hideAfter) return false;
+    }
+    return true;
+  }
+
+  function youtubeId(url) {
+    if (!url) return null;
+    var match = String(url).match(
+      /(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/
+    );
+    return match ? match[1] : null;
+  }
+
+  function setSeo(voteOn) {
+    var seo = site.seo || {};
+    var title = voteOn && seo.titleWithVote ? seo.titleWithVote : seo.title;
+    if (title) document.title = title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc && seo.description) desc.setAttribute("content", seo.description);
+  }
+
+  function injectAnalytics() {
+    var token = site.analytics && site.analytics.cloudflareToken;
+    if (!token) return;
+    var script = document.createElement("script");
+    script.defer = true;
+    script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    script.setAttribute(
+      "data-cf-beacon",
+      JSON.stringify({ token: token })
+    );
+    document.head.appendChild(script);
+  }
+
+  function renderProfile(options) {
+    options = options || {};
+    var p = site.profile || {};
+    var html =
+      '<header class="profile">' +
+      (p.avatar
+        ? '<img class="avatar" src="' +
+          attr(asset(p.avatar)) +
+          '" alt="' +
+          escapeHtml(p.avatarAlt || p.name || "Jprints3D logo") +
+          '" width="120" height="120">'
+        : "") +
+      "<h1>" +
+      escapeHtml(p.name || "Jprints3D") +
+      "</h1>" +
+      (p.bio && options.showBio !== false
+        ? '<p class="bio">' + escapeHtml(p.bio) + "</p>"
+        : "") +
+      "</header>";
+    return html;
+  }
+
+  function renderSocials() {
+    var socials = site.socials || [];
+    if (!socials.length) return "";
+    var items = socials
+      .filter(function (s) {
+        return s && s.url && isSafeUrl(s.url);
+      })
+      .map(function (s) {
+        var rel = isHttpUrl(s.url)
+          ? ' rel="me noopener noreferrer"'
+          : "";
+        var href = isSafeUrl(s.url)
+          ? ' href="' + attr(s.url) + '"' + (isHttpUrl(s.url) ? ' target="_blank"' : "")
+          : "";
+        return (
+          '<a class="social"' +
+          href +
+          rel +
+          ' aria-label="' +
+          escapeHtml(s.name) +
+          '">' +
+          icon(s.icon) +
+          "</a>"
+        );
+      })
+      .join("");
+    return '<nav class="socials" aria-label="Social profiles">' + items + "</nav>";
+  }
+
+  function renderVote(voteOn) {
+    var vote = site.vote || {};
+    if (!voteOn) return "";
+    return (
+      '<a class="card card-vote"' +
+      linkAttrs(vote.url) +
+      ">" +
+      (vote.image
+        ? '<img src="' +
+          attr(asset(vote.image)) +
+          '" alt="' +
+          escapeHtml(vote.imageAlt || "") +
+          '" width="80" height="80">'
+        : "") +
+      '<span class="card-copy"><span class="card-title">' +
+      escapeHtml(vote.title || "Vote") +
+      '</span><span class="card-sub">' +
+      escapeHtml(vote.subtitle || "") +
+      "</span></span></a>"
+    );
+  }
+
+  function renderFeaturedShort() {
+    var short = site.featuredShort || {};
+    if (!short.enabled || !short.url || !isSafeUrl(short.url)) return "";
+    var id = youtubeId(short.url);
+    var thumb = id
+      ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"
+      : "";
+    return (
+      '<a class="card card-short"' +
+      linkAttrs(short.url) +
+      ">" +
+      (thumb
+        ? '<img src="' +
+          attr(thumb) +
+          '" alt="" width="160" height="90">'
+        : "") +
+      '<span class="card-copy"><span class="card-title">' +
+      escapeHtml(short.label || "Latest Short") +
+      "</span></span></a>"
+    );
+  }
+
+  function renderButton(item, className) {
+    if (!item || !item.url || !isSafeUrl(item.url)) return "";
+    var classes = "btn " + (className || "btn-quiet");
+    var sub = item.subtitle
+      ? '<span class="btn-sub">' + escapeHtml(item.subtitle) + "</span>"
+      : "";
+    var ic = item.icon
+      ? '<span class="btn-icon">' + icon(item.icon) + "</span>"
+      : "";
+    return (
+      "<a class=\"" +
+      classes +
+      '"' +
+      linkAttrs(item.url) +
+      ">" +
+      ic +
+      '<span class="btn-text"><span class="btn-label">' +
+      escapeHtml(item.label || item.title || "") +
+      "</span>" +
+      sub +
+      "</span></a>"
+    );
+  }
+
+  function renderLinkRow(item, className) {
+    if (!item || item.enabled === false || !item.url || !isSafeUrl(item.url)) {
+      return "";
+    }
+    var sub = item.subtitle
+      ? '<span class="btn-sub">' + escapeHtml(item.subtitle) + "</span>"
+      : "";
+    var thumb = item.image
+      ? '<img class="thumb" src="' +
+        attr(asset(item.image)) +
+        '" alt="' +
+        escapeHtml(item.imageAlt || "") +
+        '" width="48" height="48">'
+      : item.icon
+        ? '<span class="btn-icon">' + icon(item.icon) + "</span>"
+        : "";
+    var link =
+      '<a class="btn ' +
+      (className || "btn-quiet") +
+      '"' +
+      linkAttrs(item.url) +
+      ">" +
+      thumb +
+      '<span class="btn-text"><span class="btn-label">' +
+      escapeHtml(item.title || item.label || "") +
+      "</span>" +
+      sub +
+      "</span></a>";
+    if (!item.code) return '<div class="link-row">' + link + "</div>";
+    return (
+      '<div class="link-row has-code">' +
+      link +
+      '<button type="button" class="code-btn" data-code="' +
+      escapeHtml(item.code) +
+      '" aria-label="Copy code ' +
+      escapeHtml(item.code) +
+      '"><span class="code-value">' +
+      escapeHtml(item.code) +
+      '</span><span class="code-state">Copy</span></button></div>'
+    );
+  }
+
+  function renderShop() {
+    var shop = site.shop || {};
+    if (!shop.enabled) return "";
+    var html = "";
+    if (shop.url && isSafeUrl(shop.url)) {
+      html += renderButton(
+        {
+          label: shop.label || "Shop Helmets & Props",
+          subtitle: shop.subtitle || "",
+          url: shop.url,
+          icon: "shop"
+        },
+        "btn-primary"
+      );
+    }
+    var products = (shop.products || []).filter(function (p) {
+      return p && p.name;
+    });
+    if (products.length) {
+      html +=
+        '<div class="products" aria-label="Featured products">' +
+        products
+          .map(function (p) {
+            var href = p.url && isSafeUrl(p.url) ? p.url : shop.url;
+            var inner =
+              (p.image
+                ? '<img src="' +
+                  attr(asset(p.image)) +
+                  '" alt="' +
+                  escapeHtml(p.imageAlt || p.name) +
+                  '">'
+                : '<span class="product-placeholder" aria-hidden="true"></span>') +
+              '<span class="product-name">' +
+              escapeHtml(p.name) +
+              "</span>" +
+              (p.price
+                ? '<span class="product-price">' + escapeHtml(p.price) + "</span>"
+                : "");
+            if (href && isSafeUrl(href)) {
+              return "<a class=\"product\"" + linkAttrs(href) + ">" + inner + "</a>";
+            }
+            return '<div class="product">' + inner + "</div>";
+          })
+          .join("") +
+        "</div>";
+    }
+    return html;
+  }
+
+  function renderLevelwise() {
+    var lw = site.levelwise || {};
+    if (!lw.enabled) return "";
+    var html = "";
+    if (lw.siteUrl && isSafeUrl(lw.siteUrl)) {
+      html += renderButton(
+        {
+          label: lw.label || "My app: Levelwise",
+          subtitle: lw.subtitle || "",
+          url: lw.siteUrl
+        },
+        "btn-quiet"
+      );
+    }
+    if (lw.appStoreUrl && isSafeUrl(lw.appStoreUrl) && lw.appStoreBadge) {
+      html +=
+        '<a class="app-store"' +
+        linkAttrs(lw.appStoreUrl) +
+        '><img src="' +
+        attr(asset(lw.appStoreBadge)) +
+        '" alt="Download on the App Store" height="40"></a>';
+    }
+    return html ? '<div class="levelwise">' + html + "</div>" : "";
+  }
+
+  function renderSection(title, items, className) {
+    var rows = (items || [])
+      .map(function (item) {
+        return renderLinkRow(item, className);
+      })
+      .filter(Boolean);
+    if (!rows.length) return "";
+    return (
+      '<section class="section">' +
+      (title ? "<h2>" + escapeHtml(title) + "</h2>" : "") +
+      rows.join("") +
+      "</section>"
+    );
+  }
+
+  function renderFooter() {
+    var footer = site.footer || {};
+    return (
+      '<footer class="footer">' +
+      '<p><a href="/media-kit/">Media kit</a></p>' +
+      (footer.disclaimer
+        ? "<p>" + escapeHtml(footer.disclaimer) + "</p>"
+        : "") +
+      (footer.affiliate
+        ? "<p>" + escapeHtml(footer.affiliate) + "</p>"
+        : "") +
+      "</footer>"
+    );
+  }
+
+  function renderHome() {
+    var voteOn = isVoteVisible(site.vote);
+    setSeo(voteOn);
+    var primary = (site.primary || [])
+      .map(function (item) {
+        return renderButton(item, "btn-primary");
+      })
+      .join("");
+    var secondary = (site.secondary || [])
+      .map(function (item) {
+        return renderButton(item, "btn-quiet");
+      })
+      .join("");
+    root.innerHTML =
+      '<div class="page">' +
+      renderProfile() +
+      renderSocials() +
+      '<div class="stack">' +
+      renderVote(voteOn) +
+      renderFeaturedShort() +
+      primary +
+      renderShop() +
+      secondary +
+      renderLevelwise() +
+      renderSection("Partners", site.featuredPartners, "btn-quiet") +
+      renderSection("More links", site.links, "btn-quiet") +
+      "</div>" +
+      renderFooter() +
+      '<div class="sr-live" aria-live="polite"></div>' +
+      "</div>";
+  }
+
+  function renderMediaKit() {
+    setSeo(false);
+    var kit = site.mediaKit || {};
+    if (kit.title) document.title = kit.title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc && kit.description) desc.setAttribute("content", kit.description);
+
+    var voteOn = isVoteVisible(site.vote);
+    var socialList = (site.socials || [])
+      .filter(function (s) {
+        return s && s.url && isSafeUrl(s.url);
+      })
+      .map(function (s) {
+        return (
+          "<li><a" +
+          linkAttrs(s.url) +
+          ' rel="me noopener noreferrer">' +
+          escapeHtml(s.name) +
+          "</a></li>"
+        );
+      })
+      .join("");
+
+    var press = "";
+    if (voteOn && site.vote) {
+      press =
+        "<h2>Press</h2><p>Nominee: Emerging Content Creator of the Year, 2026 3D Printing Industry Awards." +
+        (site.vote.url && isSafeUrl(site.vote.url)
+          ? ' <a' + linkAttrs(site.vote.url) + ">Vote here</a>."
+          : "") +
+        "</p>";
+    }
+
+    var email = kit.contactEmail || "jkj3dp@gmail.com";
+    var extras = "";
+    if (site.shop && site.shop.enabled && site.shop.url) {
+      extras +=
+        "<p>Shop: <a" +
+        linkAttrs(site.shop.url) +
+        ">" +
+        escapeHtml(site.shop.label || "Shop Helmets & Props") +
+        "</a>. Inspired pieces, made to order.</p>";
+    } else if (kit.shopNote) {
+      extras += "<p>" + escapeHtml(kit.shopNote) + "</p>";
+    }
+    if (site.levelwise && site.levelwise.enabled) {
+      extras +=
+        "<p>Levelwise is Jacob’s free iOS goals and habits app" +
+        (site.levelwise.siteUrl && isSafeUrl(site.levelwise.siteUrl)
+          ? " (<a" + linkAttrs(site.levelwise.siteUrl) + ">levelwiseapp.com</a>)"
+          : "") +
+        ".</p>";
+    }
+
+    root.innerHTML =
+      '<div class="page page-kit">' +
+      renderProfile({ showBio: false }) +
+      (kit.intro ? '<p class="kit-intro">' + escapeHtml(kit.intro) + "</p>" : "") +
+      "<section class=\"kit-block\"><h2>Platforms</h2><ul class=\"kit-list\">" +
+      socialList +
+      "</ul></section>" +
+      (press ? '<section class="kit-block">' + press + "</section>" : "") +
+      '<section class="kit-block"><h2>' +
+      escapeHtml(kit.contactLabel || "Business inquiries") +
+      "</h2><p><a href=\"mailto:" +
+      attr(email) +
+      '">' +
+      escapeHtml(email) +
+      "</a></p></section>" +
+      '<section class="kit-block"><h2>Logo</h2><p><a href="' +
+      attr(asset((site.profile && site.profile.avatar) || "assets/avatar.jpg")) +
+      '" download>Download the Jprints3D logo</a>. ' +
+      escapeHtml(kit.logoNote || "") +
+      "</p></section>" +
+      (extras ? '<section class="kit-block">' + extras + "</section>" : "") +
+      '<footer class="footer"><p><a href="/">Back to links</a></p>' +
+      (site.footer && site.footer.disclaimer
+        ? "<p>" + escapeHtml(site.footer.disclaimer) + "</p>"
+        : "") +
+      "</footer></div>";
+  }
+
+  function bindCopy() {
+    var live = document.querySelector(".sr-live");
+    root.addEventListener("click", function (event) {
+      var btn = event.target.closest(".code-btn");
+      if (!btn) return;
+      event.preventDefault();
+      var code = btn.getAttribute("data-code") || "";
+      if (!code) return;
+      var done = function () {
+        var state = btn.querySelector(".code-state");
+        if (state) state.textContent = "Copied";
+        btn.classList.add("copied");
+        if (live) live.textContent = "Copied " + code;
+        window.setTimeout(function () {
+          if (state) state.textContent = "Copy";
+          btn.classList.remove("copied");
+          if (live) live.textContent = "";
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(function () {
+          fallbackCopy(code, done);
+        });
+      } else {
+        fallbackCopy(code, done);
+      }
+    });
+  }
+
+  function fallbackCopy(text, done) {
+    var input = document.createElement("textarea");
+    input.value = text;
+    input.setAttribute("readonly", "");
+    input.style.position = "fixed";
+    input.style.left = "-9999px";
+    document.body.appendChild(input);
+    input.select();
+    try {
+      document.execCommand("copy");
+      done();
+    } catch (err) {
+      /* ignore */
+    }
+    document.body.removeChild(input);
+  }
+
+  injectAnalytics();
+  if (page === "media-kit") {
+    renderMediaKit();
+  } else {
+    renderHome();
+    bindCopy();
+  }
+})();

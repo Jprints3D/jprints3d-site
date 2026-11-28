@@ -1,0 +1,89 @@
+# jprints3d.com
+
+A free, static links page for **Jprints3D** (Jacob Jahangiri). It replaces the paid Beacons page at [beacons.ai/jprints](https://beacons.ai/jprints).
+
+This is a links site, not a store or blog. Host it on GitHub Pages from the `Jprints3D/jprints3d-site` repo, with the domain already registered at Cloudflare. Do not buy the domain again. Do not use `jprint3d.com` (no *s*) — that is a different, unrelated store.
+
+## Edit links
+
+All visible content lives in **`js/config.js`**. Change that file, then bump the cache-busting query (see below). You should not need to edit the HTML layout to:
+
+- add, remove, or reorder a sponsor or affiliate
+- change a URL or discount code
+- hide or show the Vote button, the shop, or Levelwise
+- add a featured YouTube Short
+
+Useful flags inside `window.SITE`:
+
+| Flag | What it does |
+|---|---|
+| `vote.enabled` | Hide the Vote card immediately. It also hides automatically after `vote.hideAfter` (`2027-01-14`, end of day in America/Los_Angeles). |
+| `shop.enabled` | Show the Shop button and product cards. Keep this `false` until the J Prints storefront is public (it was still “Opening soon” when this draft was built). |
+| `levelwise.enabled` | Hide or show the Levelwise link and App Store badge. |
+| `featuredPartners` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
+| `featuredShort.enabled` + `url` | Optional “Latest Short” card. Leave off until there is a URL. |
+| `links[].code` | Shows a copy-to-clipboard chip next to a partner link when a discount code is set. |
+| `analytics.cloudflareToken` | Optional. Paste a Cloudflare Web Analytics token after launch. |
+
+Affiliate tracking parameters should be left intact when you edit a partner URL.
+
+Copy on this site should stay short and warm. Do not call Jacob a designer or modeler. Do not add follower or view counts.
+
+## Cache-busting (`?v=`)
+
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261127b`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+
+- `index.html`
+- `media-kit/index.html`
+- `404.html` (styles only)
+
+If you skip this, GitHub Pages or a browser cache may keep showing the old page.
+
+## Local preview
+
+From this folder, with no build step:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open [http://localhost:8080/](http://localhost:8080/). The media kit is at `/media-kit/`.
+
+## What is included
+
+Layout order: profile → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → Watch on YouTube → shop/products (when enabled) → Discord, business email, Levelwise → featured partners → other links → footer.
+
+X (`@Jprints3D`) and Threads (`@jprints3dyt`) are on this site even though they were missing from Beacons. The shop button is wired in config but hidden until the store is public. Follower-count pills, Beacons Subscribe, and Beacons branding are intentionally omitted.
+
+The footer has a discreet note that helmets and props are inspired fan works and are not officially licensed, plus an affiliate disclosure.
+
+## Deploy (GitHub Pages + Cloudflare)
+
+This draft does not create the GitHub repo or change DNS. When Jacob is ready:
+
+1. Confirm the GitHub username is `Jprints3D`. Create a **public** repo `Jprints3D/jprints3d-site` and push this folder (including the root `CNAME` file, which already contains `jprints3d.com`).
+2. In the repo: **Settings → Pages**. Source: `main` branch, `/` (root). Custom domain: `jprints3d.com`. Enable **Enforce HTTPS** once DNS checks pass.
+3. In the existing Cloudflare DNS zone for `jprints3d.com` (already on Cloudflare nameservers — do not change nameservers), add these records as **DNS only (grey cloud)**, not proxied:
+
+   - Four A records on `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - Optional AAAA on `@`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - CNAME `www` → `jprints3d.github.io` (lowercase; confirm the username first)
+
+   Do not orange-cloud these records. GitHub needs to issue and renew the Pages TLS certificate.
+
+4. After HTTPS is green, add Cloudflare Web Analytics (free JS snippet, or set `analytics.cloudflareToken`).
+
+Full inventory, color tokens, and DNS notes are in `BUILD_BRIEF.md`.
+
+## After launch
+
+Remind Jacob (do not do this unless asked):
+
+1. Point the X and Threads bio / link-in-bio URLs to `https://jprints3d.com`.
+2. Flip `shop.enabled` to `true` and add live product URLs and photos when J Prints is public.
+3. Add an ELEGOO URL in `featuredPartners` when he has an official or affiliate link.
+4. Decide whether to keep Beacons as a temporary redirect, then cancel it later.
+
+## License notes
+
+The official **Download on the App Store** badge is Apple’s artwork and must stay unmodified. The JP monogram, vote badge, and partner thumbnails are included so the site does not hotlink Beacons.
