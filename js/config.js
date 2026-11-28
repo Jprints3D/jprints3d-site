@@ -43,8 +43,9 @@ window.SITE = {
     label: "Latest Short"
   },
   /* Follower counts come from data/followers.json, refreshed daily by
-   * .github/workflows/update-followers.yml. Platforms with a missing, failing, or
-   * stale count are hidden automatically. */
+   * .github/workflows/update-followers.yml. The header total and the large
+   * follow buttons use these numbers. A missing, failing, or stale count is
+   * hidden; the button itself still shows. */
   followers: {
     enabled: true,
     dataUrl: "data/followers.json",
@@ -62,11 +63,29 @@ window.SITE = {
     { name: "Threads", icon: "threads", url: "https://www.threads.net/@jprints3dyt" },
     { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/1277662328774748" }
   ],
+  /* Large follow buttons below the vote card, above Discord. Rendered in
+   * follower-count order (highest first). A stale or missing count is omitted
+   * from the button, but the button still shows. */
   primary: [
     {
       label: "Watch on YouTube",
       url: "https://youtube.com/@Jprints3d",
       icon: "youtube"
+    },
+    {
+      label: "Follow on TikTok",
+      url: "https://www.tiktok.com/@jprints3dyt",
+      icon: "tiktok"
+    },
+    {
+      label: "Follow on Instagram",
+      url: "https://www.instagram.com/jprints3dyt/",
+      icon: "instagram"
+    },
+    {
+      label: "Follow on Facebook",
+      url: "https://www.facebook.com/1277662328774748",
+      icon: "facebook"
     }
   ],
   shop: {

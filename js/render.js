@@ -158,7 +158,7 @@
       /* Hide anything the daily refresh has not been able to verify recently. */
       if (!rec.verified || daysBetween(rec.verified, today) > maxAge) return;
       /* Small counts still roll into the header total; minCountToShow only
-         hides the number under that platform's icon. */
+         hides the number on that platform's follow button. */
       out.total += rec.count;
       out.shown += 1;
       if (rec.count < min) return;
@@ -210,10 +210,9 @@
     return html;
   }
 
-  function renderSocials(followers) {
+  function renderSocials() {
     var socials = site.socials || [];
     if (!socials.length) return "";
-    var counts = (followers && followers.byIcon) || {};
     var items = socials
       .filter(function (s) {
         return s && s.url && isSafeUrl(s.url);
@@ -222,25 +221,51 @@
         var rel = isHttpUrl(s.url) ? ' rel="me noopener noreferrer"' : "";
         var href =
           ' href="' + attr(s.url) + '"' + (isHttpUrl(s.url) ? ' target="_blank"' : "");
-        var c = counts[s.icon];
-        var label = c ? s.name + ", " + compact(c.count) + " " + c.label : s.name;
         return (
-          '<a class="social' +
-          (c ? " has-count" : "") +
-          '"' +
+          '<a class="social"' +
           href +
           rel +
           ' aria-label="' +
-          escapeHtml(label) +
+          escapeHtml(s.name) +
           '"><span class="social-icon">' +
           icon(s.icon) +
-          "</span>" +
-          (c ? '<span class="social-count">' + escapeHtml(compact(c.count)) + "</span>" : "") +
-          "</a>"
+          "</span></a>"
         );
       })
       .join("");
     return '<nav class="socials" aria-label="Social profiles">' + items + "</nav>";
+  }
+
+  /* Major-platform buttons, sorted by a fresh count when one exists. */
+  function renderPrimaryPlatforms(followers) {
+    var counts = (followers && followers.byIcon) || {};
+    var items = (site.primary || [])
+      .filter(function (item) {
+        return item && item.url && isSafeUrl(item.url);
+      })
+      .map(function (item, index) {
+        var rec = item.icon ? counts[item.icon] : null;
+        var copy = {
+          label: item.label,
+          url: item.url,
+          icon: item.icon,
+          _count: rec && typeof rec.count === "number" ? rec.count : -1,
+          _index: index
+        };
+        if (copy._count >= 0) {
+          copy.subtitle = compact(copy._count) + " " + (rec.label || "followers");
+        }
+        return copy;
+      });
+    items.sort(function (a, b) {
+      if (b._count !== a._count) return b._count - a._count;
+      return a._index - b._index;
+    });
+    return items
+      .map(function (item) {
+        return renderButton(item, "btn-primary");
+      })
+      .join("");
   }
 
   function renderFollowersTotal(followers) {
@@ -495,11 +520,6 @@
     var voteOn = isVoteVisible(site.vote);
     setSeo(voteOn);
     var followers = usableFollowers(followersData);
-    var primary = (site.primary || [])
-      .map(function (item) {
-        return renderButton(item, "btn-primary");
-      })
-      .join("");
     var secondary = (site.secondary || [])
       .map(function (item) {
         return renderButton(item, "btn-quiet");
@@ -509,11 +529,11 @@
       '<div class="page">' +
       renderProfile() +
       renderFollowersTotal(followers) +
-      renderSocials(followers) +
+      renderSocials() +
       '<div class="stack">' +
       renderVote(voteOn) +
       renderFeaturedShort() +
-      primary +
+      renderPrimaryPlatforms(followers) +
       renderShop() +
       secondary +
       renderSection("Partners", site.featuredPartners, "btn-quiet") +

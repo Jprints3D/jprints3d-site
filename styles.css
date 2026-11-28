@@ -145,20 +145,18 @@ button:focus-visible {
 .socials {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 0.6rem 0.4rem;
-  margin: 0 0 1.35rem;
+  gap: 0.5rem;
+  margin: 0 0 1.1rem;
 }
 
 .social {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  width: 50px;
-  /* Reserve the count line so icons without a number stay level with the rest. */
-  min-height: calc(44px + 0.3rem + 0.72rem);
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
   color: #fff;
   text-decoration: none;
   border-radius: 12px;
@@ -179,14 +177,6 @@ button:focus-visible {
 .social-icon svg {
   width: 20px;
   height: 20px;
-}
-
-.social-count {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
 
 .social:hover .social-icon {

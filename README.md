@@ -31,7 +31,7 @@ Copy on this site should stay short and warm. Do not call Jacob a designer or mo
 
 ## Follower counts
 
-The total near the top and the small count under each social icon come from `data/followers.json`. A GitHub Actions workflow (`.github/workflows/update-followers.yml`) refreshes it once a day (about 5:23 AM PST / 6:23 AM PDT) by running `scripts/update-followers.mjs`, and commits only when a number changed. It also re-stamps each platform weekly so the page knows the data is still fresh. You can run it any time from the repo's **Actions** tab.
+The total near the top and the count on each major-platform button come from `data/followers.json`. A GitHub Actions workflow (`.github/workflows/update-followers.yml`) refreshes it once a day (about 5:23 AM PST / 6:23 AM PDT) by running `scripts/update-followers.mjs`, and commits only when a number changed. It also re-stamps each platform weekly so the page knows the data is still fresh. You can run it any time from the repo's **Actions** tab.
 
 - Counts are public numbers read from each profile page. Instagram and YouTube round their public numbers, so those two are approximate.
 - If a platform can't be read, its last good number is kept. Each platform records `verified` (last successful read, re-stamped at most weekly). If a platform is not verified for 14 days the page hides it instead of showing a stale number.
@@ -41,7 +41,7 @@ The total near the top and the small count under each social icon come from `dat
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128c`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128d`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`
@@ -61,7 +61,7 @@ Then open [http://localhost:8080/](http://localhost:8080/). The media kit is at 
 
 ## What is included
 
-Layout order: profile → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → Watch on YouTube → shop/products (when enabled) → Discord, business email, Levelwise → featured partners → other links → footer.
+Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, business email → featured partners → other links → Levelwise → footer.
 
 X (`@Jprints3D`) and Threads (`@jprints3dyt`) are on this site even though they were missing from Beacons. The shop button is wired in config but hidden until the store is public. Follower-count pills, Beacons Subscribe, and Beacons branding are intentionally omitted.
 
