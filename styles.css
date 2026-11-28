@@ -242,6 +242,88 @@ button:focus-visible {
   transform: translateY(-1px);
 }
 
+/* Major-platform follow buttons: brand colors, count on the right. */
+.btn-platform {
+  color: #fff;
+  font-weight: 600;
+  border: 2px solid transparent;
+}
+
+.btn-platform .btn-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-platform .btn-count {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  padding: 0.32rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.btn-platform:hover {
+  transform: translateY(-1px);
+}
+
+.btn-platform-youtube {
+  background: #FF0000;
+  box-shadow: 0 6px 18px rgba(255, 0, 0, 0.32);
+}
+
+.btn-platform-youtube:hover {
+  background: #e60000;
+}
+
+.btn-platform-facebook {
+  background: #1877F2;
+  box-shadow: 0 6px 18px rgba(24, 119, 242, 0.35);
+}
+
+.btn-platform-facebook:hover {
+  background: #166fe5;
+}
+
+.btn-platform-instagram {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.18)),
+    linear-gradient(135deg, #F58529 0%, #DD2A7B 42%, #8134AF 74%, #515BD4 100%);
+  box-shadow: 0 6px 18px rgba(221, 42, 123, 0.35);
+}
+
+.btn-platform-instagram:hover {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12)),
+    linear-gradient(135deg, #F58529 0%, #DD2A7B 42%, #8134AF 74%, #515BD4 100%);
+}
+
+.btn-platform-tiktok {
+  background:
+    linear-gradient(#111, #111) padding-box,
+    linear-gradient(135deg, #25F4EE 0%, #111 42%, #111 58%, #FE2C55 100%) border-box;
+  box-shadow: 0 6px 18px rgba(254, 44, 85, 0.22), 0 0 16px rgba(37, 244, 238, 0.14);
+}
+
+.btn-platform-tiktok:hover {
+  background:
+    linear-gradient(#1a1a1a, #1a1a1a) padding-box,
+    linear-gradient(135deg, #25F4EE 0%, #1a1a1a 42%, #1a1a1a 58%, #FE2C55 100%) border-box;
+}
+
+.btn-platform:focus-visible {
+  box-shadow: var(--focus);
+}
+
 .btn-quiet {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);

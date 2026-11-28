@@ -41,7 +41,7 @@ The total near the top and the count on each major-platform button come from `da
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128d`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128e`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`

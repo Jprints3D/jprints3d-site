@@ -253,7 +253,8 @@
           _index: index
         };
         if (copy._count >= 0) {
-          copy.subtitle = compact(copy._count) + " " + (rec.label || "followers");
+          copy._display = compact(copy._count);
+          copy._full = copy._display + " " + (rec.label || "followers");
         }
         return copy;
       });
@@ -263,7 +264,32 @@
     });
     return items
       .map(function (item) {
-        return renderButton(item, "btn-primary");
+        var name = item.icon || "";
+        var safe = /^(youtube|tiktok|instagram|facebook)$/.test(name) ? name : "";
+        var classes = "btn btn-platform" + (safe ? " btn-platform-" + safe : "");
+        var countHtml = item._display
+          ? '<span class="btn-count">' + escapeHtml(item._display) + "</span>"
+          : "";
+        var ic = item.icon
+          ? '<span class="btn-icon">' + icon(item.icon) + "</span>"
+          : "";
+        var label = item.label || "";
+        var aria = item._full ? label + ", " + item._full : label;
+        return (
+          '<a class="' +
+          classes +
+          '"' +
+          linkAttrs(item.url) +
+          ' aria-label="' +
+          escapeHtml(aria) +
+          '">' +
+          ic +
+          '<span class="btn-label">' +
+          escapeHtml(label) +
+          "</span>" +
+          countHtml +
+          "</a>"
+        );
       })
       .join("");
   }
