@@ -18,6 +18,7 @@ Useful flags inside `window.SITE`:
 | Flag | What it does |
 |---|---|
 | `vote.enabled` | Hide the Vote card immediately. It also hides automatically after `vote.hideAfter` (`2027-01-14`, end of day in America/Los_Angeles). |
+| `vote.countdownEnabled` / `vote.voteDeadline` | Live “Voting closes in …” countdown on the Vote card. Leave off until an official close date and time (with timezone) is published. |
 | `shop.enabled` | Show the Shop button and product cards. Keep this `false` until the J Prints storefront is public (it was still “Opening soon” when this draft was built). |
 | `levelwise.enabled` | Hide or show the Levelwise app card. |
 | `affiliates` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
@@ -41,7 +42,7 @@ The total near the top and the count on each major-platform button come from `da
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128h`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128i`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`
@@ -61,7 +62,7 @@ Then open [http://localhost:8080/](http://localhost:8080/). The media kit is at 
 
 ## What is included
 
-Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, business email → Affiliates → Levelwise (My app) → footer.
+Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, Work with me (media kit) → Affiliates → Levelwise (My app) → footer.
 
 X (`@Jprints3D`) and Threads (`@jprints3dyt`) are on this site even though they were missing from Beacons. The shop button is wired in config but hidden until the store is public. Follower-count pills, Beacons Subscribe, and Beacons branding are intentionally omitted.
 

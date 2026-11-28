@@ -27,6 +27,8 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.6 5.3A16.8 16.8 0 0 0 14.5 4l-.2.4c1.5.4 2.9 1 4.2 1.8A13.7 13.7 0 0 0 6.3 6.2C7.6 5.4 9 4.8 10.5 4.4L10.3 4A16.5 16.5 0 0 0 5.4 5.3C2.5 9.4 1.8 13.4 2.1 17.3c1.9 1.4 3.8 2.3 5.6 2.8l.7-1.2a11 11 0 0 1-1.8-.8l.4-.3c3.4 1.6 7.1 1.6 10.4 0l.4.3c-.6.3-1.2.6-1.8.8l.7 1.2c1.8-.5 3.7-1.4 5.6-2.8.4-4.5-.7-8.5-3.7-12zm-9.4 9.3c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2zm6.4 0c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2z"/></svg>',
     mail:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.2l8 5.3 8-5.3V7H4zm16 10V9.5l-7.4 4.9a1 1 0 0 1-1.2 0L4 9.5V17h16z"/></svg>',
+    briefcase:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3h6a1 1 0 0 1 1 1v2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V4a1 1 0 0 1 1-1zm1 3h4V5h-4v1zM4 10v9h16v-9H4zm7 2h2v2h-2v-2z"/></svg>',
     external:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14V4zM5 6h6v2H7v10h10v-4h2v6H5V6z"/></svg>',
     shop:
@@ -324,8 +326,62 @@
       escapeHtml(vote.title || "Vote") +
       '</span><span class="card-sub">' +
       escapeHtml(vote.subtitle || "") +
-      "</span></span></a>"
+      "</span>" +
+      renderVoteCountdown(vote) +
+      "</span></a>"
     );
+  }
+
+  function renderVoteCountdown(vote) {
+    if (!vote || !vote.countdownEnabled || !vote.voteDeadline) return "";
+    if (isNaN(Date.parse(vote.voteDeadline))) return "";
+    return (
+      '<span class="vote-countdown" data-deadline="' +
+      escapeHtml(vote.voteDeadline) +
+      '" aria-live="polite"></span>'
+    );
+  }
+
+  function formatVoteRemaining(ms) {
+    var total = Math.max(0, Math.floor(ms / 1000));
+    var days = Math.floor(total / 86400);
+    var hours = Math.floor((total % 86400) / 3600);
+    var mins = Math.floor((total % 3600) / 60);
+    var secs = total % 60;
+    var parts = [];
+    if (days > 0) parts.push(days + "d");
+    if (days > 0 || hours > 0) parts.push(hours + "h");
+    parts.push(mins + "m");
+    if (days === 0 && hours === 0) parts.push(secs + "s");
+    return parts.join(" ");
+  }
+
+  var voteCountdownTimer = 0;
+
+  function startVoteCountdown() {
+    if (voteCountdownTimer) {
+      window.clearInterval(voteCountdownTimer);
+      voteCountdownTimer = 0;
+    }
+    var el = root.querySelector(".vote-countdown");
+    if (!el) return;
+    var deadline = Date.parse(el.getAttribute("data-deadline") || "");
+    if (isNaN(deadline)) {
+      el.parentNode && el.parentNode.removeChild(el);
+      return;
+    }
+    function tick() {
+      var ms = deadline - Date.now();
+      if (ms <= 0) {
+        el.textContent = "Voting closed";
+        window.clearInterval(voteCountdownTimer);
+        voteCountdownTimer = 0;
+        return;
+      }
+      el.textContent = "Voting closes in " + formatVoteRemaining(ms);
+    }
+    tick();
+    voteCountdownTimer = window.setInterval(tick, 1000);
   }
 
   function renderFeaturedShort() {
@@ -530,7 +586,6 @@
     var footer = site.footer || {};
     return (
       '<footer class="footer">' +
-      '<p><a href="/media-kit/">Media kit</a></p>' +
       (footer.disclaimer
         ? "<p>" + escapeHtml(footer.disclaimer) + "</p>"
         : "") +
@@ -703,6 +758,7 @@
   } else {
     loadFollowers().then(function (data) {
       renderHome(data);
+      startVoteCountdown();
       bindCopy();
     });
   }

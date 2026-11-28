@@ -31,6 +31,12 @@ window.SITE = {
     enabled: true,
     hideAfter: "2027-01-14",
     hideAfterZone: "America/Los_Angeles",
+    /* Countdown stays off until an official public close date and time
+     * (with timezone) is published on 3dprintingindustry.com. Then set
+     * voteDeadline to an ISO string with offset, e.g. "2027-01-14T23:59:59-08:00",
+     * and flip countdownEnabled to true. */
+    countdownEnabled: false,
+    voteDeadline: "",
     title: "Vote Jprints3D",
     subtitle: "2026 3D Printing Industry Awards | Emerging Content Creator of the Year",
     url: "https://3dprintingindustry.com/news/voting-opens-for-the-2026-3d-printing-industry-awards-meet-this-years-nominees-256219/",
@@ -118,9 +124,10 @@ window.SITE = {
       icon: "discord"
     },
     {
-      label: "Business & custom inquiries",
-      url: "mailto:jkj3dp@gmail.com",
-      icon: "mail"
+      label: "Work with me",
+      subtitle: "Media kit & contact",
+      url: "/media-kit/",
+      icon: "briefcase"
     }
   ],
   levelwise: {
