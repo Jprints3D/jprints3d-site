@@ -154,12 +154,15 @@
     Object.keys(data.platforms).forEach(function (key) {
       var rec = data.platforms[key];
       if (!rec || typeof rec.count !== "number" || !isFinite(rec.count)) return;
-      if (rec.count < min || rec.count < 0) return;
+      if (rec.count < 0) return;
       /* Hide anything the daily refresh has not been able to verify recently. */
       if (!rec.verified || daysBetween(rec.verified, today) > maxAge) return;
-      out.byIcon[key] = { count: rec.count, label: rec.label || "followers" };
+      /* Small counts still roll into the header total; minCountToShow only
+         hides the number under that platform's icon. */
       out.total += rec.count;
       out.shown += 1;
+      if (rec.count < min) return;
+      out.byIcon[key] = { count: rec.count, label: rec.label || "followers" };
     });
     return out;
   }

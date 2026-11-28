@@ -50,7 +50,7 @@ window.SITE = {
     dataUrl: "data/followers.json",
     showTotal: true,
     totalLabel: "followers",
-    minCountToShow: 0, // e.g. 100 hides platforms with fewer followers than that
+    minCountToShow: 1000, // hide a platform's own count below this; it still counts toward the header total
     maxAgeDays: 14 // hide a platform whose count has not been verified by the daily refresh in this many days
   },
   /* Icon row order: YouTube, TikTok, Instagram, X, Threads, Facebook */

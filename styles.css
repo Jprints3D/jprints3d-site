@@ -145,6 +145,7 @@ button:focus-visible {
 .socials {
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 0.6rem 0.4rem;
   margin: 0 0 1.35rem;
@@ -156,7 +157,8 @@ button:focus-visible {
   align-items: center;
   gap: 0.3rem;
   width: 50px;
-  min-height: 44px;
+  /* Reserve the count line so icons without a number stay level with the rest. */
+  min-height: calc(44px + 0.3rem + 0.72rem);
   color: #fff;
   text-decoration: none;
   border-radius: 12px;
