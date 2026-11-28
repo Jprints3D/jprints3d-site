@@ -125,18 +125,17 @@ window.SITE = {
   ],
   levelwise: {
     enabled: true,
-    label: "My app: Levelwise",
+    label: "Levelwise",
     eyebrow: "My app",
     subtitle: "Goals & habits XP. Free on iOS.",
-    /* Logo: Lockup-Horizontal-Dark.png from the Levelwise Brand Kit (Drive: Levelwise-Brand-Kit.zip) */
-    logo: "assets/levelwise/lockup-dark.png",
+    /* Official Graphite app icon from Levelwise-Brand-Kit.zip (Logos/AppIcon-512.png) */
+    logo: "assets/levelwise/app-icon.png",
     logoAlt: "Levelwise",
     siteUrl: "https://levelwiseapp.com/",
-    appStoreUrl: "https://apps.apple.com/app/levelwise-goals-habits-xp/id6834572106",
-    appStoreBadge: "assets/download-on-the-app-store.svg"
+    appStoreUrl: "https://apps.apple.com/app/levelwise-goals-habits-xp/id6834572106"
   },
-  /* Featured first (ELEGOO stays hidden until a URL is added). Then other partners. */
-  featuredPartners: [
+  /* One Affiliates list (ELEGOO stays hidden until a URL is added). Creality first, then the rest in the previous order. Preserve tracking params. */
+  affiliates: [
     {
       enabled: false, // set true and add the official or affiliate URL when Jacob has one
       title: "ELEGOO",
@@ -154,10 +153,7 @@ window.SITE = {
       image: "assets/partners/creality-logo-white.svg",
       imageAlt: "Creality",
       imageTile: "dark"
-    }
-  ],
-  /* Remaining affiliate / partner links, in the Beacons order. Preserve tracking params. */
-  links: [
+    },
     {
       title: "Do3D",
       subtitle: "Amazing 3D files.",

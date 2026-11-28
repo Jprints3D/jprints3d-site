@@ -19,8 +19,8 @@ Useful flags inside `window.SITE`:
 |---|---|
 | `vote.enabled` | Hide the Vote card immediately. It also hides automatically after `vote.hideAfter` (`2027-01-14`, end of day in America/Los_Angeles). |
 | `shop.enabled` | Show the Shop button and product cards. Keep this `false` until the J Prints storefront is public (it was still “Opening soon” when this draft was built). |
-| `levelwise.enabled` | Hide or show the Levelwise link and App Store badge. |
-| `featuredPartners` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
+| `levelwise.enabled` | Hide or show the Levelwise app card. |
+| `affiliates` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
 | `featuredShort.enabled` + `url` | Optional “Latest Short” card. Leave off until there is a URL. |
 | `links[].code` | Shows a copy-to-clipboard chip next to a partner link when a discount code is set. |
 | `analytics.cloudflareToken` | Optional. Paste a Cloudflare Web Analytics token after launch. |
@@ -41,7 +41,7 @@ The total near the top and the count on each major-platform button come from `da
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128f`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128g`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`
@@ -61,7 +61,7 @@ Then open [http://localhost:8080/](http://localhost:8080/). The media kit is at 
 
 ## What is included
 
-Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, business email → featured partners → other links → Levelwise → footer.
+Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, business email → Affiliates → Levelwise (My app) → footer.
 
 X (`@Jprints3D`) and Threads (`@jprints3dyt`) are on this site even though they were missing from Beacons. The shop button is wired in config but hidden until the store is public. Follower-count pills, Beacons Subscribe, and Beacons branding are intentionally omitted.
 
@@ -91,7 +91,7 @@ Remind Jacob (do not do this unless asked):
 
 1. Point the X and Threads bio / link-in-bio URLs to `https://jprints3d.com`.
 2. Flip `shop.enabled` to `true` and add live product URLs and photos when J Prints is public.
-3. Add an ELEGOO URL in `featuredPartners` when he has an official or affiliate link.
+3. Add an ELEGOO URL in `affiliates` when he has an official or affiliate link.
 4. Decide whether to keep Beacons as a temporary redirect, then cancel it later.
 
 ## License notes

@@ -576,26 +576,20 @@ button:focus-visible {
   font-size: 0.82rem;
 }
 
-/* Levelwise card: brand kit colors apply to this card only */
-.levelwise-card {
+/* Levelwise uses the same card layout as affiliates, with Graphite brand colors. */
+.btn-levelwise {
   --lw-bg: #0b0d12;
   --lw-surface: #151922;
   --lw-accent: #2dd4bf;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.85rem;
-  margin-top: 0.9rem;
-  padding: 1.3rem 1rem 1.1rem;
   overflow: hidden;
-  border-radius: var(--radius);
-  background: linear-gradient(160deg, var(--lw-surface) 0%, var(--lw-bg) 70%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  background: linear-gradient(160deg, var(--lw-surface) 0%, var(--lw-bg) 78%);
+  border: 1px solid rgba(45, 212, 191, 0.42);
+  box-shadow: 0 6px 20px rgba(45, 212, 191, 0.16);
+  color: #fff;
 }
 
-.levelwise-card::before {
+.btn-levelwise::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
@@ -610,58 +604,32 @@ button:focus-visible {
   );
 }
 
-.lw-link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
-  text-align: center;
-  text-decoration: none;
-  color: #fff;
-  border-radius: 12px;
-  transition: transform 0.18s ease;
-}
-
-a.lw-link:hover {
+.btn-levelwise:hover {
   transform: translateY(-1px);
+  border-color: rgba(45, 212, 191, 0.7);
+  box-shadow: 0 8px 24px rgba(45, 212, 191, 0.24);
 }
 
-.lw-eyebrow {
-  color: var(--lw-accent);
-  font-size: 0.68rem;
+.thumb-levelwise {
+  padding: 0;
+  object-fit: cover;
+  background: #0b0d12;
+  border: 0;
+}
+
+.lw-cta {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.lw-logo {
-  width: min(220px, 70%);
-  height: auto;
-}
-
-.lw-name {
-  font-weight: 800;
-  font-size: 1.4rem;
-  letter-spacing: -0.03em;
-}
-
-.lw-sub {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.app-store {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 44px;
-  border-radius: 8px;
-  text-decoration: none;
-}
-
-.app-store img {
-  height: 40px;
-  width: auto;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 0.34rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.16);
+  color: #5eead4;
+  border: 1px solid rgba(45, 212, 191, 0.42);
 }
 
 .footer {

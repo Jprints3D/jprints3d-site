@@ -14,7 +14,7 @@
     youtube:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.54 3.6 12 3.6 12 3.6s-7.54 0-9.38.46A3.02 3.02 0 0 0 .5 6.2 31.8 31.8 0 0 0 0 12a31.8 31.8 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14C4.46 20.4 12 20.4 12 20.4s7.54 0 9.38-.46a3.02 3.02 0 0 0 2.12-2.14A31.8 31.8 0 0 0 24 12a31.8 31.8 0 0 0-.5-5.8zM9.75 15.57V8.43L15.84 12l-6.09 3.57z"/></svg>',
     tiktok:
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.7 3c.06 1.3.54 2.62 1.48 3.54.94.94 2.27 1.37 3.57 1.51v3.4a8.6 8.6 0 0 1-3.55-.82 8.3 8.3 0 0 1-1.37-.79v7.4c-.07 1.19-.46 2.36-1.14 3.33A5.17 5.17 0 0 1 8.7 20.3a5.2 5.2 0 0 1-3.45-.87 5.37 5.37 0 0 1-2.09-3.07v-.01a8.4 8.4 0 0 1 2.18-4.2 5.7 5.7 0 0 1 5.2-1.45v3.76a2.9 2.9 0 0 0-2.55.31 2.66 2.66 0 0 0-1.15 1.48c-.18.43-.13.9-.12 1.36.2 1.39 1.54 2.55 3 2.43a2.55 2.55 0 0 0 2.34-1.36c.16-.28.34-.57.35-.9.08-1.51.05-3.02.06-4.53.01-3.41-.01-6.81.02-10.22h3.51z"/></svg>',
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
     instagram:
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H8zm9.2 1.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 2a1.8 1.8 0 1 0 1.8 1.8A1.8 1.8 0 0 0 12 10.2z"/></svg>',
     x:
@@ -472,39 +472,43 @@
   function renderLevelwise() {
     var lw = site.levelwise || {};
     if (!lw.enabled) return "";
-    var name = lw.label || "My app: Levelwise";
-    var hasSite = lw.siteUrl && isSafeUrl(lw.siteUrl);
-    var logo = lw.logo
-      ? '<img class="lw-logo" src="' +
+    var url = (lw.appStoreUrl && isSafeUrl(lw.appStoreUrl) && lw.appStoreUrl) ||
+      (lw.siteUrl && isSafeUrl(lw.siteUrl) && lw.siteUrl) ||
+      "";
+    if (!url) return "";
+    var name = lw.label || "Levelwise";
+    var aria = name + " on the App Store" + (lw.subtitle ? ". " + lw.subtitle : "");
+    var thumb = lw.logo
+      ? '<img class="thumb thumb-levelwise" src="' +
         attr(asset(lw.logo)) +
         '" alt="' +
-        escapeHtml(lw.logoAlt || "Levelwise") +
-        '" width="220" height="49">'
-      : '<span class="lw-name">Levelwise</span>';
-    var head =
-      '<span class="lw-eyebrow">' +
-      escapeHtml(lw.eyebrow || "My app") +
+        escapeHtml(lw.logoAlt || name) +
+        '" width="64" height="64">'
+      : "";
+    var sub = lw.subtitle
+      ? '<span class="btn-sub">' + escapeHtml(lw.subtitle) + "</span>"
+      : "";
+    var card =
+      '<a class="btn btn-levelwise"' +
+      linkAttrs(url) +
+      ' aria-label="' +
+      escapeHtml(aria) +
+      '">' +
+      thumb +
+      '<span class="btn-text"><span class="btn-label">' +
+      escapeHtml(name) +
       "</span>" +
-      logo +
-      (lw.subtitle ? '<span class="lw-sub">' + escapeHtml(lw.subtitle) + "</span>" : "");
-    var main = hasSite
-      ? '<a class="lw-link"' +
-        linkAttrs(lw.siteUrl) +
-        ' aria-label="' +
-        escapeHtml(name + (lw.subtitle ? ". " + lw.subtitle : "")) +
-        '">' +
-        head +
-        "</a>"
-      : '<div class="lw-link">' + head + "</div>";
-    var badge =
-      lw.appStoreUrl && isSafeUrl(lw.appStoreUrl) && lw.appStoreBadge
-        ? '<a class="app-store"' +
-          linkAttrs(lw.appStoreUrl) +
-          '><img src="' +
-          attr(asset(lw.appStoreBadge)) +
-          '" alt="Download on the App Store" height="40"></a>'
-        : "";
-    return '<section class="levelwise-card" aria-label="' + escapeHtml(name) + '">' + main + badge + "</section>";
+      sub +
+      '</span><span class="lw-cta">App Store</span></a>';
+    return (
+      '<section class="section section-levelwise">' +
+      "<h2>" +
+      escapeHtml(lw.eyebrow || "My app") +
+      "</h2>" +
+      '<div class="link-row">' +
+      card +
+      "</div></section>"
+    );
   }
 
   function renderSection(title, items, className) {
@@ -557,8 +561,7 @@
       renderPrimaryPlatforms(followers) +
       renderShop() +
       secondary +
-      renderSection("Partners", site.featuredPartners, "btn-quiet") +
-      renderSection("More links", site.links, "btn-quiet") +
+      renderSection("Affiliates", site.affiliates, "btn-quiet") +
       renderLevelwise() +
       "</div>" +
       renderFooter() +
