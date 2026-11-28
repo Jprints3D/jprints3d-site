@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+/* Refreshes data/followers.json from public profile pages (no API keys needed).
+ *
+ * Runs daily from .github/workflows/update-followers.yml. Run it by hand with:
+ *   node scripts/update-followers.mjs
+ *
+ * Rules:
+ * - A platform's count is only changed when a fresh, plausible number is read.
+ * - A failed read never invents a number. It bumps `failures`; after
+ *   `followers.maxFailures` (config.js) the page hides that platform.
+ * - The file is only rewritten when something changed, plus a weekly heartbeat
+ *   (`lastChecked`) so the page can tell the data is still being refreshed.
+ *
+ * Handles live in PLATFORMS below. Keep them in step with js/config.js socials.
+ */
+import { readFile, writeFile, mkdir, appendFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const DATA_FILE = resolve(ROOT, "data/followers.json");
+const HEARTBEAT_DAYS = 7;
+const FORCE = process.env.FORCE === "1";
+
+const BROWSER =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+const CRAWLERS = [
+  "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+  "Twitterbot/1.0",
+  "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+];
+
+/** "9.13K" -> 9130, "12,335" -> 12335, "1.2M" -> 1200000 */
+export function parseAbbrev(text) {
+  const m = String(text).replace(/,/g, "").trim().match(/^([\d.]+)\s*([KMB]?)$/i);
+  if (!m) return null;
+  const mult = { "": 1, K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()];
+  const n = Math.round(parseFloat(m[1]) * mult);
+  return Number.isFinite(n) ? n : null;
+}
+
+async function get(url, ua, extraHeaders = {}) {
+  const res = await fetch(url, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(25000),
+    headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9", ...extraHeaders }
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
+
+async function tryAgents(url, agents, parse, headers) {
+  const errors = [];
+  for (const ua of agents) {
+    try {
+      const html = await get(url, ua, headers);
+      const n = parse(html);
+      if (n != null) return n;
+      errors.push("no count in page");
+    } catch (e) {
+      errors.push(e.message);
+    }
+  }
+  throw new Error(errors.join("; "));
+}
+
+const PLATFORMS = {
+  youtube: {
+    label: "subscribers",
+    source: "YouTube channel page (public subscriber count, rounded by YouTube to 3 digits)",
+    fetch: () =>
+      tryAgents(
+        "https://www.youtube.com/channel/UCC-PZ5cq3LGdR3tXyv_yWpw",
+        [BROWSER],
+        (html) => {
+          const m = html.match(/"content":"([\d.,]+[KMB]?) subscribers"/);
+          return m ? parseAbbrev(m[1]) : null;
+        },
+        { cookie: "CONSENT=YES+1; SOCS=CAI" }
+      )
+  },
+  tiktok: {
+    label: "followers",
+    source: "TikTok profile page (@jprints3dyt)",
+    fetch: () =>
+      tryAgents("https://www.tiktok.com/@jprints3dyt", [BROWSER], (html) => {
+        if (!html.includes('"uniqueId":"jprints3dyt"')) return null;
+        const m = html.match(/"followerCount":(\d+)/);
+        return m ? Number(m[1]) : null;
+      })
+  },
+  instagram: {
+    label: "followers",
+    source: "Instagram profile page og:description (@jprints3dyt; Instagram rounds the public number)",
+    fetch: () =>
+      tryAgents("https://www.instagram.com/jprints3dyt/", CRAWLERS, (html) => {
+        const m = html.match(/og:description" content="([\d.,]+[KMB]?) Followers/i);
+        return m ? parseAbbrev(m[1]) : null;
+      })
+  },
+  facebook: {
+    label: "followers",
+    source: "Facebook page og:description (facebook.com/Jprints3D)",
+    fetch: () =>
+      tryAgents("https://www.facebook.com/Jprints3D/", CRAWLERS, (html) => {
+        const m = html.match(/og:description" content="[^"]*?([\d.,]+[KMB]?) followers/i);
+        return m ? parseAbbrev(m[1]) : null;
+      })
+  },
+  x: {
+    label: "followers",
+    source: "X profile page (@Jprints3D); uses the X API instead when an X_BEARER_TOKEN secret is set",
+    fetch: async () => {
+      const token = process.env.X_BEARER_TOKEN;
+      if (token) {
+        const res = await fetch(
+          "https://api.x.com/2/users/by/username/Jprints3D?user.fields=public_metrics",
+          { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(25000) }
+        );
+        if (!res.ok) throw new Error(`X API HTTP ${res.status}`);
+        const json = await res.json();
+        const n = json?.data?.public_metrics?.followers_count;
+        if (typeof n !== "number") throw new Error("X API response had no followers_count");
+        return n;
+      }
+      return tryAgents("https://x.com/Jprints3D", [BROWSER], (html) => {
+        const m =
+          html.match(/relationship_counts\\?":\{\\?"followers\\?":(\d+)/) ||
+          html.match(/followers:(\d+),following:\d+/);
+        return m ? Number(m[1]) : null;
+      });
+    }
+  },
+  threads: {
+    label: "followers",
+    source: "Threads profile page og:description (@jprints3dyt)",
+    fetch: () =>
+      tryAgents("https://www.threads.net/@jprints3dyt", CRAWLERS, (html) => {
+        const m = html.match(/og:description" content="([\d.,]+[KMB]?) Followers/i);
+        return m ? parseAbbrev(m[1]) : null;
+      })
+  }
+};
+
+function todayPT() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+function daysBetween(a, b) {
+  return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
+}
+
+/** Reject numbers that look like a parse error (huge swing vs the last good value). */
+function plausible(prev, next) {
+  if (FORCE || prev == null || prev < 100) return true;
+  return next >= prev * 0.6 && next <= prev * 3;
+}
+
+export async function run() {
+  let data = { lastChecked: null, platforms: {} };
+  try {
+    data = JSON.parse(await readFile(DATA_FILE, "utf8"));
+  } catch {
+    /* first run */
+  }
+  data.platforms ||= {};
+  const before = JSON.stringify(data);
+  const today = todayPT();
+  const lines = [];
+  let anySuccess = false;
+  let anyChange = false;
+
+  for (const [key, def] of Object.entries(PLATFORMS)) {
+    const rec = (data.platforms[key] ||= {});
+    let count = null;
+    let error = null;
+    try {
+      count = await def.fetch();
+      if (!plausible(rec.count, count)) {
+        error = `implausible value ${count} (was ${rec.count})`;
+        count = null;
+      }
+    } catch (e) {
+      error = e.message;
+    }
+    if (count != null) {
+      anySuccess = true;
+      if (rec.count !== count) {
+        lines.push(`${key}: ${rec.count ?? "none"} -> ${count}`);
+        rec.count = count;
+        rec.asOf = today;
+        anyChange = true;
+      } else {
+        lines.push(`${key}: ${count} (unchanged)`);
+      }
+      rec.label = def.label;
+      rec.source = def.source;
+      if (rec.failures) {
+        rec.failures = 0;
+        anyChange = true;
+      }
+      rec.failures = 0;
+    } else {
+      rec.failures = (rec.failures || 0) + 1;
+      rec.label ||= def.label;
+      rec.source ||= def.source;
+      lines.push(`${key}: FAILED (${error}); failures=${rec.failures}`);
+      anyChange = true;
+    }
+  }
+
+  const stale = !data.lastChecked || daysBetween(data.lastChecked, today) >= HEARTBEAT_DAYS;
+  if (anySuccess && (anyChange || stale)) data.lastChecked = today;
+
+  const after = JSON.stringify(data);
+  if (after !== before) {
+    await mkdir(dirname(DATA_FILE), { recursive: true });
+    await writeFile(DATA_FILE, JSON.stringify(data, null, 2) + "\n");
+  }
+  const summary = [`Follower refresh ${today}`, ...lines, after !== before ? "data/followers.json updated" : "no changes"].join("\n");
+  console.log(summary);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, "```\n" + summary + "\n```\n");
+  }
+  return { changed: after !== before, failures: lines.filter((l) => l.includes("FAILED")).length };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  run().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

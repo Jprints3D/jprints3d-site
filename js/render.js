@@ -100,6 +100,71 @@
     return match ? match[1] : null;
   }
 
+  function trimNumber(v) {
+    return v % 1 === 0 ? String(v) : v.toFixed(1);
+  }
+
+  /* 12335 -> "12.3K", 9130 -> "9.1K", 53 -> "53". Rounds down so we never overstate. */
+  function compact(n) {
+    n = Math.floor(Number(n) || 0);
+    if (n < 1000) return String(n);
+    if (n < 1000000) return trimNumber(Math.floor(n / 100) / 10) + "K";
+    return trimNumber(Math.floor(n / 100000) / 10) + "M";
+  }
+
+  function daysBetween(fromIso, toIso) {
+    var a = Date.parse(fromIso + "T00:00:00Z");
+    var b = Date.parse(toIso + "T00:00:00Z");
+    if (isNaN(a) || isNaN(b)) return Infinity;
+    return Math.round((b - a) / 86400000);
+  }
+
+  /* Resolves to the parsed followers.json, or null when disabled, slow, or broken. */
+  function loadFollowers() {
+    var cfg = site.followers || {};
+    if (!cfg.enabled || !cfg.dataUrl) return Promise.resolve(null);
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = window.setTimeout(function () {
+      if (controller) controller.abort();
+    }, 2500);
+    return fetch(base + cfg.dataUrl, {
+      cache: "no-cache",
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .catch(function () {
+        return null;
+      })
+      .then(function (data) {
+        window.clearTimeout(timer);
+        return data;
+      });
+  }
+
+  /* Returns { byIcon: {icon: {count,label}}, total } with only fresh, trusted counts. */
+  function usableFollowers(data) {
+    var cfg = site.followers || {};
+    var out = { byIcon: {}, total: 0, shown: 0 };
+    if (!data || !data.platforms || !data.lastChecked) return out;
+    var today = todayInZone("America/Los_Angeles");
+    var maxAge = cfg.maxAgeDays == null ? 10 : cfg.maxAgeDays;
+    if (daysBetween(data.lastChecked, today) > maxAge) return out;
+    var maxFailures = cfg.maxFailures == null ? 3 : cfg.maxFailures;
+    var min = cfg.minCountToShow || 0;
+    Object.keys(data.platforms).forEach(function (key) {
+      var rec = data.platforms[key];
+      if (!rec || typeof rec.count !== "number" || !isFinite(rec.count)) return;
+      if (rec.count < min || rec.count < 0) return;
+      if ((rec.failures || 0) >= maxFailures) return;
+      out.byIcon[key] = { count: rec.count, label: rec.label || "followers" };
+      out.total += rec.count;
+      out.shown += 1;
+    });
+    return out;
+  }
+
   function setSeo(voteOn) {
     var seo = site.seo || {};
     var title = voteOn && seo.titleWithVote ? seo.titleWithVote : seo.title;
@@ -143,33 +208,49 @@
     return html;
   }
 
-  function renderSocials() {
+  function renderSocials(followers) {
     var socials = site.socials || [];
     if (!socials.length) return "";
+    var counts = (followers && followers.byIcon) || {};
     var items = socials
       .filter(function (s) {
         return s && s.url && isSafeUrl(s.url);
       })
       .map(function (s) {
-        var rel = isHttpUrl(s.url)
-          ? ' rel="me noopener noreferrer"'
-          : "";
-        var href = isSafeUrl(s.url)
-          ? ' href="' + attr(s.url) + '"' + (isHttpUrl(s.url) ? ' target="_blank"' : "")
-          : "";
+        var rel = isHttpUrl(s.url) ? ' rel="me noopener noreferrer"' : "";
+        var href =
+          ' href="' + attr(s.url) + '"' + (isHttpUrl(s.url) ? ' target="_blank"' : "");
+        var c = counts[s.icon];
+        var label = c ? s.name + ", " + compact(c.count) + " " + c.label : s.name;
         return (
-          '<a class="social"' +
+          '<a class="social' +
+          (c ? " has-count" : "") +
+          '"' +
           href +
           rel +
           ' aria-label="' +
-          escapeHtml(s.name) +
-          '">' +
+          escapeHtml(label) +
+          '"><span class="social-icon">' +
           icon(s.icon) +
+          "</span>" +
+          (c ? '<span class="social-count">' + escapeHtml(compact(c.count)) + "</span>" : "") +
           "</a>"
         );
       })
       .join("");
     return '<nav class="socials" aria-label="Social profiles">' + items + "</nav>";
+  }
+
+  function renderFollowersTotal(followers) {
+    var cfg = site.followers || {};
+    if (!followers || !followers.shown || cfg.showTotal === false) return "";
+    return (
+      '<p class="followers-total"><strong>' +
+      escapeHtml(compact(followers.total)) +
+      "+</strong> " +
+      escapeHtml(cfg.totalLabel || "followers") +
+      "</p>"
+    );
   }
 
   function renderVote(voteOn) {
@@ -247,12 +328,21 @@
     var sub = item.subtitle
       ? '<span class="btn-sub">' + escapeHtml(item.subtitle) + "</span>"
       : "";
+    var tile = item.imageTile === "light" || item.imageTile === "dark" ? item.imageTile : "";
+    var thumbClass =
+      "thumb" + (item.imageWide ? " thumb-wide" : "") + (tile ? " thumb-" + tile : "");
     var thumb = item.image
-      ? '<img class="thumb" src="' +
+      ? '<img class="' +
+        thumbClass +
+        '" src="' +
         attr(asset(item.image)) +
         '" alt="' +
         escapeHtml(item.imageAlt || "") +
-        '" width="48" height="48">'
+        '" width="' +
+        (item.imageWide ? "112" : "48") +
+        '" height="' +
+        (item.imageWide ? "44" : "48") +
+        '">'
       : item.icon
         ? '<span class="btn-icon">' + icon(item.icon) + "</span>"
         : "";
@@ -334,26 +424,39 @@
   function renderLevelwise() {
     var lw = site.levelwise || {};
     if (!lw.enabled) return "";
-    var html = "";
-    if (lw.siteUrl && isSafeUrl(lw.siteUrl)) {
-      html += renderButton(
-        {
-          label: lw.label || "My app: Levelwise",
-          subtitle: lw.subtitle || "",
-          url: lw.siteUrl
-        },
-        "btn-quiet"
-      );
-    }
-    if (lw.appStoreUrl && isSafeUrl(lw.appStoreUrl) && lw.appStoreBadge) {
-      html +=
-        '<a class="app-store"' +
-        linkAttrs(lw.appStoreUrl) +
-        '><img src="' +
-        attr(asset(lw.appStoreBadge)) +
-        '" alt="Download on the App Store" height="40"></a>';
-    }
-    return html ? '<div class="levelwise">' + html + "</div>" : "";
+    var name = lw.label || "My app: Levelwise";
+    var hasSite = lw.siteUrl && isSafeUrl(lw.siteUrl);
+    var logo = lw.logo
+      ? '<img class="lw-logo" src="' +
+        attr(asset(lw.logo)) +
+        '" alt="' +
+        escapeHtml(lw.logoAlt || "Levelwise") +
+        '" width="220" height="49">'
+      : '<span class="lw-name">Levelwise</span>';
+    var head =
+      '<span class="lw-eyebrow">' +
+      escapeHtml(lw.eyebrow || "My app") +
+      "</span>" +
+      logo +
+      (lw.subtitle ? '<span class="lw-sub">' + escapeHtml(lw.subtitle) + "</span>" : "");
+    var main = hasSite
+      ? '<a class="lw-link"' +
+        linkAttrs(lw.siteUrl) +
+        ' aria-label="' +
+        escapeHtml(name + (lw.subtitle ? ". " + lw.subtitle : "")) +
+        '">' +
+        head +
+        "</a>"
+      : '<div class="lw-link">' + head + "</div>";
+    var badge =
+      lw.appStoreUrl && isSafeUrl(lw.appStoreUrl) && lw.appStoreBadge
+        ? '<a class="app-store"' +
+          linkAttrs(lw.appStoreUrl) +
+          '><img src="' +
+          attr(asset(lw.appStoreBadge)) +
+          '" alt="Download on the App Store" height="40"></a>'
+        : "";
+    return '<section class="levelwise-card" aria-label="' + escapeHtml(name) + '">' + main + badge + "</section>";
   }
 
   function renderSection(title, items, className) {
@@ -386,9 +489,10 @@
     );
   }
 
-  function renderHome() {
+  function renderHome(followersData) {
     var voteOn = isVoteVisible(site.vote);
     setSeo(voteOn);
+    var followers = usableFollowers(followersData);
     var primary = (site.primary || [])
       .map(function (item) {
         return renderButton(item, "btn-primary");
@@ -402,16 +506,17 @@
     root.innerHTML =
       '<div class="page">' +
       renderProfile() +
-      renderSocials() +
+      renderFollowersTotal(followers) +
+      renderSocials(followers) +
       '<div class="stack">' +
       renderVote(voteOn) +
       renderFeaturedShort() +
       primary +
       renderShop() +
       secondary +
-      renderLevelwise() +
       renderSection("Partners", site.featuredPartners, "btn-quiet") +
       renderSection("More links", site.links, "btn-quiet") +
+      renderLevelwise() +
       "</div>" +
       renderFooter() +
       '<div class="sr-live" aria-live="polite"></div>' +
@@ -550,7 +655,9 @@
   if (page === "media-kit") {
     renderMediaKit();
   } else {
-    renderHome();
-    bindCopy();
+    loadFollowers().then(function (data) {
+      renderHome(data);
+      bindCopy();
+    });
   }
 })();

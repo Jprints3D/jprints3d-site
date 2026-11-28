@@ -29,9 +29,19 @@ Affiliate tracking parameters should be left intact when you edit a partner URL.
 
 Copy on this site should stay short and warm. Do not call Jacob a designer or modeler. Do not add follower or view counts.
 
+## Follower counts
+
+The total near the top and the small count under each social icon come from `data/followers.json`. A GitHub Actions workflow (`.github/workflows/update-followers.yml`) refreshes it once a day (about 5:23 AM PST / 6:23 AM PDT) by running `scripts/update-followers.mjs`, and commits only when a number changed. It also commits a weekly heartbeat so the page knows the data is still fresh. You can run it any time from the repo's **Actions** tab.
+
+- Counts are public numbers read from each profile page. Instagram and YouTube round their public numbers, so those two are approximate.
+- If a platform can't be read, its last good number is kept and a `failures` counter goes up. After 3 failed days in a row (or if the file is not refreshed for 10 days) the page hides it instead of showing a stale number.
+- Settings are in `js/config.js` under `followers` (turn it off, hide the total, hide platforms below a minimum count).
+- Optional: add a repo secret named `X_BEARER_TOKEN` to read X through the official API instead of the public page.
+- Never edit the numbers by hand unless you have checked them. The handles the script reads are listed at the top of `scripts/update-followers.mjs`.
+
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261127b`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128a`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`

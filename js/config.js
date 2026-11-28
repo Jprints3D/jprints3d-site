@@ -42,6 +42,18 @@ window.SITE = {
     url: "",
     label: "Latest Short"
   },
+  /* Follower counts come from data/followers.json, refreshed daily by
+   * .github/workflows/update-followers.yml. Platforms with a missing, failing, or
+   * stale count are hidden automatically. */
+  followers: {
+    enabled: true,
+    dataUrl: "data/followers.json",
+    showTotal: true,
+    totalLabel: "followers",
+    minCountToShow: 0, // e.g. 100 hides platforms with fewer followers than that
+    maxAgeDays: 10, // hide all counts if the data file has not been checked in this long
+    maxFailures: 3 // hide a platform after this many failed daily refreshes in a row
+  },
   /* Icon row order: YouTube, TikTok, Instagram, X, Threads, Facebook */
   socials: [
     { name: "YouTube", icon: "youtube", url: "https://youtube.com/@Jprints3d" },
@@ -96,7 +108,11 @@ window.SITE = {
   levelwise: {
     enabled: true,
     label: "My app: Levelwise",
+    eyebrow: "My app",
     subtitle: "Goals & habits XP. Free on iOS.",
+    /* Logo: Lockup-Horizontal-Dark.png from the Levelwise Brand Kit (Drive: Levelwise-Brand-Kit.zip) */
+    logo: "assets/levelwise/lockup-dark.png",
+    logoAlt: "Levelwise",
     siteUrl: "https://levelwiseapp.com/",
     appStoreUrl: "https://apps.apple.com/app/levelwise-goals-habits-xp/id6834572106",
     appStoreBadge: "assets/download-on-the-app-store.svg"
@@ -116,8 +132,11 @@ window.SITE = {
       title: "Creality Official Store",
       subtitle: "3D printers, scanners & materials",
       url: "https://crealityofficialstore.sjv.io/c/6442236/2050362/25652",
-      image: "",
-      imageAlt: ""
+      /* Official white logo from creality.com (images/header/creality-logo-white.svg) on a dark tile */
+      image: "assets/partners/creality-logo-white.svg",
+      imageAlt: "Creality",
+      imageWide: true,
+      imageTile: "dark"
     }
   ],
   /* Remaining affiliate / partner links, in the Beacons order. Preserve tracking params. */
@@ -133,8 +152,11 @@ window.SITE = {
       title: "Flashforge 3D Printers",
       subtitle: "Best-value machines",
       url: "https://flashforge.sjv.io/c/6442236/3092803/38200",
-      image: "",
-      imageAlt: ""
+      /* Black Flashforge logo (from the Beacons thumbnail) on a light tile */
+      image: "assets/partners/flashforge.png",
+      imageAlt: "Flashforge",
+      imageWide: true,
+      imageTile: "light"
     },
     {
       title: "BIQU Build Plates",
