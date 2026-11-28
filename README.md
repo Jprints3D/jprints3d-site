@@ -21,6 +21,7 @@ Useful flags inside `window.SITE`:
 | `vote.countdownEnabled` / `vote.voteDeadline` / `vote.finalDayHours` | Live countdown on the Vote card. After `voteDeadline`, a final-day timer of `finalDayHours` (24) runs, then the card hides. |
 | `shop.enabled` | Show the Shop button and product cards. Keep this `false` until the J Prints storefront is public (it was still “Opening soon” when this draft was built). |
 | `levelwise.enabled` | Hide or show the Levelwise app card. |
+| `levelwise.iosUrl` / `webUrl` / `androidUrl` | Apple devices (iPhone, iPad, and Mac) open `iosUrl` (App Store). Android opens `androidUrl` (Google Play) once that field is set; leave it empty until the Android app launches, and Android will use `webUrl` (`https://levelwiseapp.com/`) like other non-Apple devices (Windows, Linux, ChromeOS, etc.). The card’s default href is `webUrl` so crawlers without JavaScript get the website. |
 | `affiliates` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
 | `featuredShort.enabled` + `url` | Optional “Latest Short” card. Leave off until there is a URL. |
 | `links[].code` | Shows a copy-to-clipboard chip next to a partner link when a discount code is set. |
@@ -42,7 +43,7 @@ The total near the top and the count on each major-platform button come from `da
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128l`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128m`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`

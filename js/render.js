@@ -580,15 +580,75 @@
     return html;
   }
 
+  function levelwiseWebUrl(lw) {
+    lw = lw || site.levelwise || {};
+    var url = lw.webUrl || lw.siteUrl || "";
+    return url && isSafeUrl(url) ? url : "";
+  }
+
+  function levelwiseIosUrl(lw) {
+    lw = lw || site.levelwise || {};
+    var url = lw.iosUrl || lw.appStoreUrl || "";
+    return url && isSafeUrl(url) ? url : "";
+  }
+
+  function levelwiseAndroidUrl(lw) {
+    lw = lw || site.levelwise || {};
+    var url = lw.androidUrl || "";
+    return url && isSafeUrl(url) ? url : "";
+  }
+
+  function isAppleDevice(nav) {
+    nav = nav || (typeof navigator !== "undefined" ? navigator : {});
+    var ua = nav.userAgent || "";
+    var platform = nav.platform || "";
+    if (/iPhone|iPad|iPod/i.test(ua) || /iPhone|iPad|iPod/i.test(platform)) {
+      return true;
+    }
+    /* iPadOS 13+ may report as Mac with touch; macOS is also Apple. */
+    if (/Macintosh|Mac OS X|MacIntel|MacPPC|Mac68K/i.test(ua) || /Mac/i.test(platform)) {
+      return true;
+    }
+    return false;
+  }
+
+  function isAndroidDevice(nav) {
+    nav = nav || (typeof navigator !== "undefined" ? navigator : {});
+    return /Android/i.test(nav.userAgent || "");
+  }
+
+  function applyLevelwiseDestination() {
+    var el = root.querySelector("a.btn-levelwise");
+    if (!el) return;
+    var lw = site.levelwise || {};
+    var name = lw.label || "Levelwise";
+    var href = levelwiseWebUrl(lw);
+    var cta = "Website";
+    var aria = name + " website";
+    if (isAppleDevice() && levelwiseIosUrl(lw)) {
+      href = levelwiseIosUrl(lw);
+      cta = "App Store";
+      aria = name + " on the App Store";
+    } else if (isAndroidDevice() && levelwiseAndroidUrl(lw)) {
+      href = levelwiseAndroidUrl(lw);
+      cta = "Google Play";
+      aria = name + " on Google Play";
+    }
+    if (lw.subtitle) aria += ". " + lw.subtitle;
+    if (href) el.setAttribute("href", href);
+    var pill = el.querySelector(".lw-cta");
+    if (pill) pill.textContent = cta;
+    el.setAttribute("aria-label", aria);
+  }
+
   function renderLevelwise() {
     var lw = site.levelwise || {};
     if (!lw.enabled) return "";
-    var url = (lw.appStoreUrl && isSafeUrl(lw.appStoreUrl) && lw.appStoreUrl) ||
-      (lw.siteUrl && isSafeUrl(lw.siteUrl) && lw.siteUrl) ||
-      "";
+    /* Default href is the website so non-JS crawlers do not get the App Store. */
+    var url = levelwiseWebUrl(lw);
     if (!url) return "";
     var name = lw.label || "Levelwise";
-    var aria = name + " on the App Store" + (lw.subtitle ? ". " + lw.subtitle : "");
+    var aria = name + " website" + (lw.subtitle ? ". " + lw.subtitle : "");
     var thumb = lw.logo
       ? '<img class="thumb thumb-levelwise" src="' +
         attr(asset(lw.logo)) +
@@ -610,7 +670,7 @@
       escapeHtml(name) +
       "</span>" +
       sub +
-      '</span><span class="lw-cta">App Store</span></a>';
+      '</span><span class="lw-cta">Website</span></a>';
     return (
       '<section class="section section-levelwise">' +
       "<h2>" +
@@ -727,8 +787,8 @@
     if (site.levelwise && site.levelwise.enabled) {
       extras +=
         "<p>Levelwise is Jacob’s free iOS goals and habits app" +
-        (site.levelwise.siteUrl && isSafeUrl(site.levelwise.siteUrl)
-          ? " (<a" + linkAttrs(site.levelwise.siteUrl) + ">levelwiseapp.com</a>)"
+        (levelwiseWebUrl(site.levelwise)
+          ? " (<a" + linkAttrs(levelwiseWebUrl(site.levelwise)) + ">levelwiseapp.com</a>)"
           : "") +
         ".</p>";
     }
@@ -816,12 +876,22 @@
     startVoteCountdown: startVoteCountdown
   };
 
+  window.__levelwise = {
+    isAppleDevice: isAppleDevice,
+    isAndroidDevice: isAndroidDevice,
+    applyLevelwiseDestination: applyLevelwiseDestination,
+    webUrl: levelwiseWebUrl,
+    iosUrl: levelwiseIosUrl,
+    androidUrl: levelwiseAndroidUrl
+  };
+
   injectAnalytics();
   if (page === "media-kit") {
     renderMediaKit();
   } else {
     loadFollowers().then(function (data) {
       renderHome(data);
+      applyLevelwiseDestination();
       startVoteCountdown();
       bindCopy();
     });

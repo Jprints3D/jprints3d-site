@@ -140,8 +140,11 @@ window.SITE = {
     /* Official Graphite app icon from Levelwise-Brand-Kit.zip (Logos/AppIcon-512.png) */
     logo: "assets/levelwise/app-icon.png",
     logoAlt: "Levelwise",
-    siteUrl: "https://levelwiseapp.com/",
-    appStoreUrl: "https://apps.apple.com/app/levelwise-goals-habits-xp/id6834572106"
+    iosUrl: "https://apps.apple.com/app/levelwise-goals-habits-xp/id6834572106",
+    webUrl: "https://levelwiseapp.com/",
+    /* Set this to the Play Store URL when the Android app launches.
+     * Until then, Android uses webUrl like other non-Apple devices. */
+    androidUrl: ""
   },
   /* One Affiliates list (ELEGOO stays hidden until a URL is added). Creality first, then the rest in the previous order. Preserve tracking params. */
   affiliates: [
