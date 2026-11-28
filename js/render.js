@@ -382,8 +382,7 @@
       ? '<span class="btn-sub">' + escapeHtml(item.subtitle) + "</span>"
       : "";
     var tile = item.imageTile === "light" || item.imageTile === "dark" ? item.imageTile : "";
-    var thumbClass =
-      "thumb" + (item.imageWide ? " thumb-wide" : "") + (tile ? " thumb-" + tile : "");
+    var thumbClass = "thumb" + (tile ? " thumb-" + tile : "");
     var thumb = item.image
       ? '<img class="' +
         thumbClass +
@@ -391,11 +390,7 @@
         attr(asset(item.image)) +
         '" alt="' +
         escapeHtml(item.imageAlt || "") +
-        '" width="' +
-        (item.imageWide ? "112" : "48") +
-        '" height="' +
-        (item.imageWide ? "44" : "48") +
-        '">'
+        '" width="64" height="64">'
       : item.icon
         ? '<span class="btn-icon">' + icon(item.icon) + "</span>"
         : "";

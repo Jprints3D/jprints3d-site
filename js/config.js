@@ -153,7 +153,6 @@ window.SITE = {
       /* Official white logo from creality.com (images/header/creality-logo-white.svg) on a dark tile */
       image: "assets/partners/creality-logo-white.svg",
       imageAlt: "Creality",
-      imageWide: true,
       imageTile: "dark"
     }
   ],
@@ -173,7 +172,6 @@ window.SITE = {
       /* Black Flashforge logo (from the Beacons thumbnail) on a light tile */
       image: "assets/partners/flashforge.png",
       imageAlt: "Flashforge",
-      imageWide: true,
       imageTile: "light"
     },
     {
