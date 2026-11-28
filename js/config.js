@@ -51,8 +51,7 @@ window.SITE = {
     showTotal: true,
     totalLabel: "followers",
     minCountToShow: 0, // e.g. 100 hides platforms with fewer followers than that
-    maxAgeDays: 10, // hide all counts if the data file has not been checked in this long
-    maxFailures: 3 // hide a platform after this many failed daily refreshes in a row
+    maxAgeDays: 14 // hide a platform whose count has not been verified by the daily refresh in this many days
   },
   /* Icon row order: YouTube, TikTok, Instagram, X, Threads, Facebook */
   socials: [

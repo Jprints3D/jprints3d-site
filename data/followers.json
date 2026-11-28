@@ -1,47 +1,46 @@
 {
-  "lastChecked": "2026-11-27",
   "platforms": {
     "youtube": {
       "count": 9130,
       "asOf": "2026-11-27",
       "label": "subscribers",
       "source": "YouTube channel page (public subscriber count, rounded by YouTube to 3 digits)",
-      "failures": 0
+      "verified": "2026-11-27"
     },
     "tiktok": {
       "count": 14500,
       "asOf": "2026-11-27",
       "label": "followers",
       "source": "TikTok profile page (@jprints3dyt)",
-      "failures": 0
+      "verified": "2026-11-27"
     },
     "instagram": {
       "count": 11000,
       "asOf": "2026-11-27",
       "label": "followers",
       "source": "Instagram profile page og:description (@jprints3dyt; Instagram rounds the public number)",
-      "failures": 1
+      "verified": "2026-11-27"
     },
     "facebook": {
-      "count": 12335,
+      "count": 12336,
       "asOf": "2026-11-27",
       "label": "followers",
       "source": "Facebook page og:description (facebook.com/Jprints3D)",
-      "failures": 1
+      "verified": "2026-11-27"
     },
     "x": {
       "count": 5,
       "asOf": "2026-11-27",
       "label": "followers",
       "source": "X profile page (@Jprints3D); uses the X API instead when an X_BEARER_TOKEN secret is set",
-      "failures": 0
+      "verified": "2026-11-27"
     },
     "threads": {
       "count": 53,
       "asOf": "2026-11-27",
       "label": "followers",
       "source": "Threads profile page og:description (@jprints3dyt)",
-      "failures": 0
+      "verified": "2026-11-27"
     }
   }
 }

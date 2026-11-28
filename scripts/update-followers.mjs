@@ -6,10 +6,11 @@
  *
  * Rules:
  * - A platform's count is only changed when a fresh, plausible number is read.
- * - A failed read never invents a number. It bumps `failures`; after
- *   `followers.maxFailures` (config.js) the page hides that platform.
- * - The file is only rewritten when something changed, plus a weekly heartbeat
- *   (`lastChecked`) so the page can tell the data is still being refreshed.
+ * - `asOf` is the date the count last changed. `verified` is the date it was last
+ *   read successfully; it is bumped at most weekly so quiet days make no commit.
+ * - A failed read never invents a number and never writes to the file. If a
+ *   platform is not verified for `followers.maxAgeDays` (config.js) days, the
+ *   page hides it instead of showing an old number.
  *
  * Handles live in PLATFORMS below. Keep them in step with js/config.js socials.
  */
@@ -27,6 +28,9 @@ const BROWSER =
 const CRAWLERS = [
   "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
   "Twitterbot/1.0",
+  "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+  "WhatsApp/2.23.20.0",
+  "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
   "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 ];
@@ -57,7 +61,8 @@ async function tryAgents(url, agents, parse, headers) {
       const html = await get(url, ua, headers);
       const n = parse(html);
       if (n != null) return n;
-      errors.push("no count in page");
+      const title = (html.match(/<title[^>]*>([^<]{0,60})/i) || [])[1] || "no title";
+      errors.push(`no count in page (${html.length} bytes, title "${title.trim()}")`);
     } catch (e) {
       errors.push(e.message);
     }
@@ -163,18 +168,18 @@ function plausible(prev, next) {
 }
 
 export async function run() {
-  let data = { lastChecked: null, platforms: {} };
+  let data = { platforms: {} };
   try {
     data = JSON.parse(await readFile(DATA_FILE, "utf8"));
   } catch {
     /* first run */
   }
   data.platforms ||= {};
+  delete data.lastChecked;
   const before = JSON.stringify(data);
   const today = todayPT();
   const lines = [];
-  let anySuccess = false;
-  let anyChange = false;
+  let failed = 0;
 
   for (const [key, def] of Object.entries(PLATFORMS)) {
     const rec = (data.platforms[key] ||= {});
@@ -189,34 +194,26 @@ export async function run() {
     } catch (e) {
       error = e.message;
     }
-    if (count != null) {
-      anySuccess = true;
-      if (rec.count !== count) {
-        lines.push(`${key}: ${rec.count ?? "none"} -> ${count}`);
-        rec.count = count;
-        rec.asOf = today;
-        anyChange = true;
-      } else {
-        lines.push(`${key}: ${count} (unchanged)`);
-      }
-      rec.label = def.label;
-      rec.source = def.source;
-      if (rec.failures) {
-        rec.failures = 0;
-        anyChange = true;
-      }
-      rec.failures = 0;
-    } else {
-      rec.failures = (rec.failures || 0) + 1;
-      rec.label ||= def.label;
-      rec.source ||= def.source;
-      lines.push(`${key}: FAILED (${error}); failures=${rec.failures}`);
-      anyChange = true;
+    if (count == null) {
+      failed += 1;
+      lines.push(`${key}: FAILED, kept ${rec.count ?? "nothing"} verified ${rec.verified ?? "never"} (${error})`);
+      continue;
     }
+    rec.label = def.label;
+    rec.source = def.source;
+    if (rec.count !== count) {
+      lines.push(`${key}: ${rec.count ?? "none"} -> ${count}`);
+      rec.count = count;
+      rec.asOf = today;
+      rec.verified = today;
+    } else if (!rec.verified || daysBetween(rec.verified, today) >= HEARTBEAT_DAYS) {
+      lines.push(`${key}: ${count} (unchanged, re-verified)`);
+      rec.verified = today;
+    } else {
+      lines.push(`${key}: ${count} (unchanged)`);
+    }
+    delete rec.failures;
   }
-
-  const stale = !data.lastChecked || daysBetween(data.lastChecked, today) >= HEARTBEAT_DAYS;
-  if (anySuccess && (anyChange || stale)) data.lastChecked = today;
 
   const after = JSON.stringify(data);
   if (after !== before) {
@@ -228,7 +225,7 @@ export async function run() {
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, "```\n" + summary + "\n```\n");
   }
-  return { changed: after !== before, failures: lines.filter((l) => l.includes("FAILED")).length };
+  return { changed: after !== before, failed };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -147,17 +147,16 @@
   function usableFollowers(data) {
     var cfg = site.followers || {};
     var out = { byIcon: {}, total: 0, shown: 0 };
-    if (!data || !data.platforms || !data.lastChecked) return out;
+    if (!data || !data.platforms) return out;
     var today = todayInZone("America/Los_Angeles");
-    var maxAge = cfg.maxAgeDays == null ? 10 : cfg.maxAgeDays;
-    if (daysBetween(data.lastChecked, today) > maxAge) return out;
-    var maxFailures = cfg.maxFailures == null ? 3 : cfg.maxFailures;
+    var maxAge = cfg.maxAgeDays == null ? 14 : cfg.maxAgeDays;
     var min = cfg.minCountToShow || 0;
     Object.keys(data.platforms).forEach(function (key) {
       var rec = data.platforms[key];
       if (!rec || typeof rec.count !== "number" || !isFinite(rec.count)) return;
       if (rec.count < min || rec.count < 0) return;
-      if ((rec.failures || 0) >= maxFailures) return;
+      /* Hide anything the daily refresh has not been able to verify recently. */
+      if (!rec.verified || daysBetween(rec.verified, today) > maxAge) return;
       out.byIcon[key] = { count: rec.count, label: rec.label || "followers" };
       out.total += rec.count;
       out.shown += 1;
