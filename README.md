@@ -10,7 +10,7 @@ All visible content lives in **`js/config.js`**. Change that file, then bump the
 
 - add, remove, or reorder a sponsor or affiliate
 - change a URL or discount code
-- hide or show the Vote button, the shop, or Levelwise
+- hide or show the Vote button, the shop, or an Apps & sites card
 - add a featured YouTube Short
 
 Useful flags inside `window.SITE`:
@@ -20,8 +20,9 @@ Useful flags inside `window.SITE`:
 | `vote.enabled` | Hide the Vote card immediately. It also hides automatically after `vote.hideAfter` (`2027-01-14`, end of day in America/Los_Angeles). |
 | `vote.countdownEnabled` / `vote.voteDeadline` / `vote.finalDayHours` | Live countdown on the Vote card. After `voteDeadline`, a final-day timer of `finalDayHours` (24) runs, then the card hides. |
 | `shop.enabled` | Show the Shop button and product cards. Keep this `false` until the J Prints storefront is public (it was still “Opening soon” when this draft was built). |
-| `levelwise.enabled` | Hide or show the Levelwise app card. |
-| `levelwise.iosUrl` / `webUrl` / `androidUrl` | Apple devices (iPhone, iPad, and Mac) open `iosUrl` (App Store). Android opens `androidUrl` (Google Play) once that field is set; leave it empty until the Android app launches, and Android will use `webUrl` (`https://levelwiseapp.com/`) like other non-Apple devices (Windows, Linux, ChromeOS, etc.). The card’s default href is `webUrl` so crawlers without JavaScript get the website. |
+| `appsAndSites.heading` / `appsAndSites.items` | Section title and the list of app/site cards. Heading defaults to “My apps & sites” (rendered in the existing small caps style). Reorder or hide a card by editing this list. |
+| `appsAndSites.items` Levelwise (`id: "levelwise"`) | Apple devices (iPhone, iPad, and Mac) open `iosUrl` (App Store). Android opens `androidUrl` (Google Play) once that field is set; leave it empty until the Android app launches, and Android will use `webUrl` (`https://levelwiseapp.com/`) like other non-Apple devices (Windows, Linux, ChromeOS, etc.). The card’s default href is `webUrl` so crawlers without JavaScript get the website. Set `enabled` to `false` to hide the card. |
+| `appsAndSites.items` site cards | A website card needs `label`, `url`, and usually `subtitle`, `logo`, and `cta` (defaults to “Website”). 3DRanked is included with its official mark and links to `https://3dranked.com/`. |
 | `affiliates` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
 | `featuredShort.enabled` + `url` | Optional “Latest Short” card. Leave off until there is a URL. |
 | `links[].code` | Shows a copy-to-clipboard chip next to a partner link when a discount code is set. |
@@ -43,7 +44,7 @@ The total near the top and the count on each major-platform button come from `da
 
 ## Cache-busting (`?v=`)
 
-Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261128m`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
+Every stylesheet and script is loaded with a `?v=` query, for example `styles.css?v=20261130a`. After you change `js/config.js`, `js/render.js`, or `styles.css`, bump that value in:
 
 - `index.html`
 - `media-kit/index.html`
@@ -63,7 +64,7 @@ Then open [http://localhost:8080/](http://localhost:8080/). The media kit is at 
 
 ## What is included
 
-Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, Work with me (media kit) → Affiliates → Levelwise (My app) → footer.
+Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, Work with me (media kit) → Affiliates → My apps & sites (Levelwise, then 3DRanked) → footer.
 
 X (`@Jprints3D`) and Threads (`@jprints3dyt`) are on this site even though they were missing from Beacons. The shop button is wired in config but hidden until the store is public. Follower-count pills, Beacons Subscribe, and Beacons branding are intentionally omitted.
 

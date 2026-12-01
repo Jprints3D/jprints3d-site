@@ -132,19 +132,39 @@ window.SITE = {
       icon: "briefcase"
     }
   ],
-  levelwise: {
-    enabled: true,
-    label: "Levelwise",
-    eyebrow: "My app",
-    subtitle: "Goals & habits XP. Free on iOS.",
-    /* Official Graphite app icon from Levelwise-Brand-Kit.zip (Logos/AppIcon-512.png) */
-    logo: "assets/levelwise/app-icon.png",
-    logoAlt: "Levelwise",
-    iosUrl: "https://apps.apple.com/app/levelwise-goals-habits-xp/id6834572106",
-    webUrl: "https://levelwiseapp.com/",
-    /* Set this to the Play Store URL when the Android app launches.
-     * Until then, Android uses webUrl like other non-Apple devices. */
-    androidUrl: ""
+  /* Cards under "My apps & sites". Levelwise stays first and keeps
+   * device routing (Apple → App Store, Android → Play once set, else website). */
+  appsAndSites: {
+    heading: "My apps & sites",
+    items: [
+      {
+        id: "levelwise",
+        enabled: true,
+        label: "Levelwise",
+        subtitle: "Goals & habits XP. Free on iOS.",
+        /* Official Graphite app icon from Levelwise-Brand-Kit.zip (Logos/AppIcon-512.png) */
+        logo: "assets/levelwise/app-icon.png",
+        logoAlt: "Levelwise",
+        iosUrl: "https://apps.apple.com/app/levelwise-goals-habits-xp/id6834572106",
+        webUrl: "https://levelwiseapp.com/",
+        /* Set this to the Play Store URL when the Android app launches.
+         * Until then, Android uses webUrl like other non-Apple devices. */
+        androidUrl: ""
+      },
+      {
+        id: "3dranked",
+        enabled: true,
+        label: "3DRanked",
+        subtitle: "Find your next 3D printer",
+        url: "https://3dranked.com/",
+        /* Official site mark from 3dranked.com/assets/mark.svg
+         * (favicon/logo). Brand accent is #c32d25; mark fill is #c92f27. */
+        logo: "assets/3dranked/mark.svg",
+        logoAlt: "3DRanked",
+        logoTile: "light",
+        cta: "Website"
+      }
+    ]
   },
   /* One Affiliates list (ELEGOO stays hidden until a URL is added). Creality first, then the rest in the previous order. Preserve tracking params. */
   affiliates: [

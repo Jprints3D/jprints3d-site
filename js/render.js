@@ -580,20 +580,44 @@
     return html;
   }
 
+  function appsAndSitesSection() {
+    return site.appsAndSites || {};
+  }
+
+  function appsAndSitesItems() {
+    var items = appsAndSitesSection().items;
+    return Array.isArray(items) ? items : [];
+  }
+
+  function getItemById(id) {
+    var items = appsAndSitesItems();
+    var i;
+    for (i = 0; i < items.length; i++) {
+      if (items[i] && items[i].id === id) return items[i];
+    }
+    return null;
+  }
+
+  /* Levelwise lives in appsAndSites.items. Fall back to a leftover
+   * site.levelwise object so older config still routes correctly. */
+  function getLevelwise() {
+    return getItemById("levelwise") || site.levelwise || {};
+  }
+
   function levelwiseWebUrl(lw) {
-    lw = lw || site.levelwise || {};
+    lw = lw || getLevelwise();
     var url = lw.webUrl || lw.siteUrl || "";
     return url && isSafeUrl(url) ? url : "";
   }
 
   function levelwiseIosUrl(lw) {
-    lw = lw || site.levelwise || {};
+    lw = lw || getLevelwise();
     var url = lw.iosUrl || lw.appStoreUrl || "";
     return url && isSafeUrl(url) ? url : "";
   }
 
   function levelwiseAndroidUrl(lw) {
-    lw = lw || site.levelwise || {};
+    lw = lw || getLevelwise();
     var url = lw.androidUrl || "";
     return url && isSafeUrl(url) ? url : "";
   }
@@ -620,7 +644,7 @@
   function applyLevelwiseDestination() {
     var el = root.querySelector("a.btn-levelwise");
     if (!el) return;
-    var lw = site.levelwise || {};
+    var lw = getLevelwise();
     var name = lw.label || "Levelwise";
     var href = levelwiseWebUrl(lw);
     var cta = "Website";
@@ -641,9 +665,9 @@
     el.setAttribute("aria-label", aria);
   }
 
-  function renderLevelwise() {
-    var lw = site.levelwise || {};
-    if (!lw.enabled) return "";
+  function renderLevelwiseCard(lw) {
+    lw = lw || getLevelwise();
+    if (!lw || lw.enabled === false) return "";
     /* Default href is the website so non-JS crawlers do not get the App Store. */
     var url = levelwiseWebUrl(lw);
     if (!url) return "";
@@ -659,7 +683,7 @@
     var sub = lw.subtitle
       ? '<span class="btn-sub">' + escapeHtml(lw.subtitle) + "</span>"
       : "";
-    var card =
+    return (
       '<a class="btn btn-levelwise"' +
       linkAttrs(url) +
       ' aria-label="' +
@@ -670,15 +694,94 @@
       escapeHtml(name) +
       "</span>" +
       sub +
-      '</span><span class="lw-cta">Website</span></a>';
+      '</span><span class="lw-cta">Website</span></a>'
+    );
+  }
+
+  function cssToken(value) {
+    var token = String(value || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return token;
+  }
+
+  function renderSiteCard(item) {
+    if (!item || item.enabled === false) return "";
+    var url = item.url || item.webUrl || "";
+    if (!url || !isSafeUrl(url)) return "";
+    var name = item.label || "";
+    if (!name) return "";
+    var token = cssToken(item.id || name);
+    var cta = item.cta || "Website";
+    var aria = name + " website" + (item.subtitle ? ". " + item.subtitle : "");
+    var thumbClass = "thumb";
+    if (token) thumbClass += " thumb-" + token;
+    if (item.logoTile === "light") thumbClass += " thumb-light";
+    if (item.logoTile === "dark") thumbClass += " thumb-dark";
+    var thumb = item.logo
+      ? '<img class="' +
+        thumbClass +
+        '" src="' +
+        attr(asset(item.logo)) +
+        '" alt="' +
+        escapeHtml(item.logoAlt || name) +
+        '" width="64" height="64">'
+      : "";
+    var sub = item.subtitle
+      ? '<span class="btn-sub">' + escapeHtml(item.subtitle) + "</span>"
+      : "";
+    var btnClass = "btn btn-site";
+    if (token) btnClass += " btn-" + token;
+    var ctaClass = "site-cta";
+    if (token) ctaClass += " cta-" + token;
     return (
-      '<section class="section section-levelwise">' +
+      '<a class="' +
+      btnClass +
+      '"' +
+      linkAttrs(url) +
+      ' aria-label="' +
+      escapeHtml(aria) +
+      '">' +
+      thumb +
+      '<span class="btn-text"><span class="btn-label">' +
+      escapeHtml(name) +
+      "</span>" +
+      sub +
+      '</span><span class="' +
+      ctaClass +
+      '">' +
+      escapeHtml(cta) +
+      "</span></a>"
+    );
+  }
+
+  function renderAppsAndSites() {
+    var section = appsAndSitesSection();
+    var items = appsAndSitesItems();
+    var cards = [];
+    var i, item, card;
+    if (!items.length && site.levelwise && site.levelwise.enabled !== false) {
+      items = [site.levelwise];
+    }
+    for (i = 0; i < items.length; i++) {
+      item = items[i];
+      if (!item || item.enabled === false) continue;
+      if (item.id === "levelwise" || (!item.id && item.iosUrl)) {
+        card = renderLevelwiseCard(item);
+      } else {
+        card = renderSiteCard(item);
+      }
+      if (card) cards.push('<div class="link-row">' + card + "</div>");
+    }
+    if (!cards.length) return "";
+    return (
+      '<section class="section section-apps">' +
       "<h2>" +
-      escapeHtml(lw.eyebrow || "My app") +
+      escapeHtml(section.heading || "My apps & sites") +
       "</h2>" +
-      '<div class="link-row">' +
-      card +
-      "</div></section>"
+      cards.join("") +
+      "</section>"
     );
   }
 
@@ -732,7 +835,7 @@
       renderShop() +
       secondary +
       renderSection("Affiliates", site.affiliates, "btn-quiet") +
-      renderLevelwise() +
+      renderAppsAndSites() +
       "</div>" +
       renderFooter() +
       '<div class="sr-live" aria-live="polite"></div>' +
@@ -784,11 +887,12 @@
     } else if (kit.shopNote) {
       extras += "<p>" + escapeHtml(kit.shopNote) + "</p>";
     }
-    if (site.levelwise && site.levelwise.enabled) {
+    var lw = getLevelwise();
+    if (lw && lw.enabled !== false && (lw.label || lw.webUrl || lw.iosUrl)) {
       extras +=
         "<p>Levelwise is Jacob’s free iOS goals and habits app" +
-        (levelwiseWebUrl(site.levelwise)
-          ? " (<a" + linkAttrs(levelwiseWebUrl(site.levelwise)) + ">levelwiseapp.com</a>)"
+        (levelwiseWebUrl(lw)
+          ? " (<a" + linkAttrs(levelwiseWebUrl(lw)) + ">levelwiseapp.com</a>)"
           : "") +
         ".</p>";
     }

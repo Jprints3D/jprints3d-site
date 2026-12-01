@@ -671,7 +671,8 @@ button:focus-visible {
   border: 0;
 }
 
-.lw-cta {
+.lw-cta,
+.site-cta {
   margin-left: auto;
   flex-shrink: 0;
   white-space: nowrap;
@@ -684,6 +685,48 @@ button:focus-visible {
   background: rgba(45, 212, 191, 0.16);
   color: #5eead4;
   border: 1px solid rgba(45, 212, 191, 0.42);
+}
+
+/* 3DRanked uses the same card size and layout as Levelwise, with the
+ * official accent (#c32d25) and the site mark on paper (#faf9f6). */
+.btn-3dranked {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #221614 0%, #140e0d 78%);
+  border: 1px solid rgba(195, 45, 37, 0.42);
+  box-shadow: 0 6px 20px rgba(195, 45, 37, 0.16);
+  color: #fff;
+}
+
+.btn-3dranked::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: #c32d25;
+}
+
+.btn-3dranked:hover {
+  transform: translateY(-1px);
+  border-color: rgba(195, 45, 37, 0.7);
+  box-shadow: 0 8px 24px rgba(195, 45, 37, 0.24);
+}
+
+.thumb-3dranked {
+  padding: 10px;
+  object-fit: contain;
+  background: #faf9f6;
+  border: 0;
+}
+
+.cta-3dranked {
+  background: rgba(195, 45, 37, 0.18);
+  color: #f3b0ab;
+  border: 1px solid rgba(195, 45, 37, 0.45);
+}
+
+.btn-3dranked .btn-sub {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .footer {
