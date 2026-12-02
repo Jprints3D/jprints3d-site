@@ -3,3 +3,8 @@ Thumbs.db
 
 # Internal planning notes; not part of the public site
 BUILD_BRIEF.md
+
+# Worker local state and dependencies. Never commit subscriber data.
+worker/.wrangler/
+worker/node_modules/
+worker/.dev.vars

@@ -23,6 +23,7 @@ Useful flags inside `window.SITE`:
 | `appsAndSites.heading` / `appsAndSites.items` | Section title and the list of app/site cards. Heading defaults to “My apps & sites” (rendered in the existing small caps style). Reorder or hide a card by editing this list. |
 | `appsAndSites.items` Levelwise (`id: "levelwise"`) | Apple devices (iPhone, iPad, and Mac) open `iosUrl` (App Store). Android opens `androidUrl` (Google Play) once that field is set; leave it empty until the Android app launches, and Android will use `webUrl` (`https://levelwiseapp.com/`) like other non-Apple devices (Windows, Linux, ChromeOS, etc.). The card’s default href is `webUrl` so crawlers without JavaScript get the website. Set `enabled` to `false` to hide the card. |
 | `appsAndSites.items` site cards | A website card needs `label`, `url`, and usually `subtitle`, `logo`, and `cta` (defaults to “Website”). 3DRanked is included with its official mark and links to `https://3dranked.com/`. |
+| `signup.enabled` / `signup.endpoint` | Email list form, after the Discord / Work with me buttons and before Affiliates. Submissions go to the Worker in `worker/`. Leave `endpoint` empty until that Worker is deployed; on localhost an empty value falls back to `http://127.0.0.1:8787/subscribe`. Heading, subtitle, button, and messages are also in this block. |
 | `affiliates` item `enabled` / `url` | ELEGOO is listed but hidden until a real official or affiliate URL is added. Do not invent one. |
 | `featuredShort.enabled` + `url` | Optional “Latest Short” card. Leave off until there is a URL. |
 | `links[].code` | Shows a copy-to-clipboard chip next to a partner link when a discount code is set. |
@@ -62,13 +63,88 @@ python3 -m http.server 8080
 
 Then open [http://localhost:8080/](http://localhost:8080/). The media kit is at `/media-kit/`.
 
+To try the email signup locally, also run the Worker from `worker/`:
+
+```bash
+cd worker
+npm install
+npx wrangler d1 migrations apply jprints3d-subscribers --local
+npm run dev
+```
+
+That serves `POST /subscribe` at [http://127.0.0.1:8787/subscribe](http://127.0.0.1:8787/subscribe). With `signup.endpoint` left empty, the page on localhost uses that address automatically.
+
 ## What is included
 
-Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, Work with me (media kit) → Affiliates → My apps & sites (Levelwise, then 3DRanked) → footer.
+Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, Work with me (media kit) → email signup → Affiliates → My apps & sites (Levelwise, then 3DRanked) → footer.
 
 X (`@Jprints3D`) and Threads (`@jprints3dyt`) are on this site even though they were missing from Beacons. The shop button is wired in config but hidden until the store is public. Follower-count pills, Beacons Subscribe, and Beacons branding are intentionally omitted.
 
 The footer has a discreet note that helmets and props are inspired fan works and are not officially licensed, plus an affiliate disclosure.
+
+
+## Email list signup
+
+The form on the links page collects addresses only. It does not use Mailchimp, Beehiiv, or any other email service. GitHub Pages cannot store submissions, and emails must never be committed to this public repo.
+
+The Worker in `worker/` accepts `POST /subscribe` with JSON `{ "email", "hp" }`, normalizes the address (trim + lowercase), skips duplicates, and stores new ones in a private Cloudflare D1 database (`subscribers`: unique `email`, `created_at`, `source`). A filled honeypot field (`hp`) is treated as a bot and gets a fake success without being stored. There is a simple per-IP rate limit (8 requests / 10 minutes, best-effort in the Worker isolate). CORS allows only `https://jprints3d.com`, `https://www.jprints3d.com`, and localhost.
+
+Optional: `GET /export` returns a CSV (`email,created_at,source`). It stays disabled until Jacob sets a secret `EXPORT_TOKEN` (`npx wrangler secret put EXPORT_TOKEN`). Call it with `Authorization: Bearer <token>` or `?token=`. Do not put that token in the repo or in `wrangler.toml`.
+
+### Deploy the Worker (only after Jacob approves)
+
+Do not run these steps until Jacob has approved creating the D1 database, deploying the Worker, and pushing the site. Use the Cloudflare account that already owns `jprints3d.com` (`jkj3dp@gmail.com`), not a different Cloudflare login.
+
+1. Sign in to that account:
+
+   ```bash
+   cd worker
+   npm install
+   npx wrangler login
+   ```
+
+2. Create the D1 database and paste the returned `database_id` over `REPLACE_AFTER_CREATE` in `worker/wrangler.toml`:
+
+   ```bash
+   npx wrangler d1 create jprints3d-subscribers
+   ```
+
+3. Apply the schema to the remote database:
+
+   ```bash
+   npx wrangler d1 migrations apply jprints3d-subscribers --remote
+   ```
+
+4. Optional, for CSV export later:
+
+   ```bash
+   npx wrangler secret put EXPORT_TOKEN
+   ```
+
+5. Deploy the Worker. This publishes a `*.workers.dev` URL and does not change DNS:
+
+   ```bash
+   npx wrangler deploy
+   ```
+
+   Example URL: `https://jprints3d-subscribe.<subdomain>.workers.dev/subscribe`.
+
+6. Set `signup.endpoint` in `js/config.js` to that URL, bump the `?v=` query on the HTML pages, then push the site to `main` so GitHub Pages updates.
+
+7. Optional custom hostname (only if Jacob also approves a DNS change). Do **not** orange-cloud the apex or `www` records. Those stay DNS-only so GitHub Pages can keep its TLS certificate. Instead, add a separate subdomain:
+
+   - Cloudflare DNS, proxied (orange cloud): `CNAME api` → `jprints3d-subscribe.<subdomain>.workers.dev`
+   - Worker route: `api.jprints3d.com/*`
+   - Then set `signup.endpoint` to `https://api.jprints3d.com/subscribe`
+
+   A route on `jprints3d.com/api/*` would require proxying the GitHub Pages apex and should be avoided.
+
+To download the list after a token is set:
+
+```bash
+curl -fsS -H "Authorization: Bearer $EXPORT_TOKEN" \
+  https://jprints3d-subscribe.<subdomain>.workers.dev/export -o subscribers.csv
+```
 
 ## Deploy (GitHub Pages + Cloudflare)
 

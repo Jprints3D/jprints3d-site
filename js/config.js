@@ -132,7 +132,25 @@ window.SITE = {
       icon: "briefcase"
     }
   ],
-  /* Cards under "My apps & sites". Levelwise stays first and keeps
+  /* Email list signup. Submissions go to the Worker in /worker (Cloudflare
+   * D1). GitHub Pages cannot store them, and emails must not be committed
+   * to this repo. Leave endpoint empty until the Worker is deployed.
+   * On localhost, an empty endpoint falls back to
+   * http://127.0.0.1:8787/subscribe. */
+  signup: {
+    enabled: true,
+    heading: "Join the list",
+    subtitle: "New builds and drops, straight to your inbox",
+    buttonText: "Join",
+    endpoint: "",
+    successMessage: "You're in! Thanks for joining.",
+    existsMessage: "You're already on the list.",
+    invalidMessage: "Please enter a valid email address.",
+    errorMessage: "Something went wrong. Please try again.",
+    unavailableMessage: "Signup isn't available right now. Please try again later."
+  },
+  /* Cards under "My apps & sites".
+ Levelwise stays first and keeps
    * device routing (Apple → App Store, Android → Play once set, else website). */
   appsAndSites: {
     heading: "My apps & sites",

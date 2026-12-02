@@ -814,6 +814,182 @@
     );
   }
 
+  function signupEndpoint() {
+    var cfg = site.signup || {};
+    var endpoint = (cfg.endpoint || "").trim();
+    if (endpoint) return endpoint;
+    var host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") {
+      return "http://127.0.0.1:8787/subscribe";
+    }
+    return "";
+  }
+
+  function isValidEmail(value) {
+    if (!value) return false;
+    var email = String(value).trim();
+    if (email.length > 254) return false;
+    return /^[a-z0-9._%+\-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email);
+  }
+
+  function renderSignup() {
+    var cfg = site.signup || {};
+    if (!cfg.enabled) return "";
+    var heading = cfg.heading || "Join the list";
+    var subtitle = cfg.subtitle || "New builds and drops, straight to your inbox";
+    var button = cfg.buttonText || "Join";
+    return (
+      '<section class="section section-signup">' +
+      "<h2>" +
+      escapeHtml(heading) +
+      "</h2>" +
+      '<form class="card card-signup" data-signup-form novalidate>' +
+      (subtitle
+        ? '<p class="signup-lead">' + escapeHtml(subtitle) + "</p>"
+        : "") +
+      '<div class="signup-row">' +
+      '<label class="sr-only" for="signup-email">Email address</label>' +
+      '<input id="signup-email" class="signup-input" type="email" name="email" autocomplete="email" inputmode="email" enterkeyhint="send" required placeholder="you@email.com" maxlength="254" spellcheck="false" autocapitalize="none" aria-describedby="signup-status">' +
+      '<button type="submit" class="signup-submit">' +
+      escapeHtml(button) +
+      "</button>" +
+      "</div>" +
+      '<div class="signup-hp" aria-hidden="true">' +
+      '<label for="signup-hp">Leave this blank</label>' +
+      '<input id="signup-hp" type="text" name="hp" value="" tabindex="-1" autocomplete="off">' +
+      "</div>" +
+      '<p class="signup-status" id="signup-status" role="status" aria-live="polite"></p>' +
+      "</form>" +
+      "</section>"
+    );
+  }
+
+  function bindSignup() {
+    var form = root.querySelector("[data-signup-form]");
+    if (!form) return;
+    var cfg = site.signup || {};
+    var input = form.querySelector("#signup-email");
+    var button = form.querySelector(".signup-submit");
+    var status = form.querySelector("#signup-status");
+    var honeypot = form.querySelector("input[name=\"hp\"]");
+    var defaultLabel = button ? button.textContent : "Join";
+
+    function setStatus(type, message) {
+      if (!status) return;
+      status.className = "signup-status" + (type ? " is-" + type : "");
+      status.textContent = message || "";
+      form.classList.toggle("is-success", type === "success" || type === "exists");
+      form.classList.toggle("is-error", type === "error");
+      if (input) {
+        if (type === "error") input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      }
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (form.getAttribute("data-busy") === "1") return;
+
+      var email = input ? input.value : "";
+      var endpoint = signupEndpoint();
+      if (!endpoint) {
+        setStatus(
+          "error",
+          cfg.unavailableMessage ||
+            "Signup isn't available right now. Please try again later."
+        );
+        return;
+      }
+      if (!isValidEmail(email)) {
+        setStatus(
+          "error",
+          cfg.invalidMessage || "Please enter a valid email address."
+        );
+        if (input) input.focus();
+        return;
+      }
+
+      form.setAttribute("data-busy", "1");
+      if (button) {
+        button.disabled = true;
+        button.textContent = cfg.pendingText || "Joining…";
+      }
+      setStatus("", "");
+
+      fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          email: String(email).trim(),
+          hp: honeypot ? honeypot.value : "",
+          source: "jprints3d.com"
+        })
+      })
+        .then(function (res) {
+          return res
+            .json()
+            .then(function (data) {
+              return { okHttp: res.ok, data: data || {} };
+            })
+            .catch(function () {
+              return { okHttp: res.ok, data: {} };
+            });
+        })
+        .then(function (result) {
+          var data = result.data;
+          if (data.status === "new") {
+            setStatus(
+              "success",
+              data.message ||
+                cfg.successMessage ||
+                "You're in! Thanks for joining."
+            );
+            if (input) input.disabled = true;
+            if (button) button.textContent = cfg.doneText || "Joined";
+            form.setAttribute("data-complete", "1");
+            return;
+          }
+          if (data.status === "exists") {
+            setStatus(
+              "exists",
+              data.message ||
+                cfg.existsMessage ||
+                "You're already on the list."
+            );
+            if (input) input.disabled = true;
+            if (button) button.textContent = cfg.doneText || "Joined";
+            form.setAttribute("data-complete", "1");
+            return;
+          }
+          setStatus(
+            "error",
+            data.message ||
+              cfg.errorMessage ||
+              "Something went wrong. Please try again."
+          );
+          if (button) {
+            button.disabled = false;
+            button.textContent = defaultLabel;
+          }
+          form.removeAttribute("data-busy");
+        })
+        .catch(function () {
+          setStatus(
+            "error",
+            cfg.errorMessage || "Something went wrong. Please try again."
+          );
+          if (button) {
+            button.disabled = false;
+            button.textContent = defaultLabel;
+          }
+          form.removeAttribute("data-busy");
+        });
+    });
+  }
+
   function renderHome(followersData) {
     var voteOn = isVoteVisible(site.vote);
     setSeo(voteOn);
@@ -834,6 +1010,7 @@
       renderPrimaryPlatforms(followers) +
       renderShop() +
       secondary +
+      renderSignup() +
       renderSection("Affiliates", site.affiliates, "btn-quiet") +
       renderAppsAndSites() +
       "</div>" +
@@ -998,6 +1175,7 @@
       applyLevelwiseDestination();
       startVoteCountdown();
       bindCopy();
+      bindSignup();
     });
   }
 })();

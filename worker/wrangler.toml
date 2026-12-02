@@ -1,0 +1,22 @@
+# jprints3d.com email signup Worker.
+# Do not deploy until Jacob approves. database_id is a placeholder.
+
+name = "jprints3d-subscribe"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+# Workers.dev URL after deploy: https://jprints3d-subscribe.<subdomain>.workers.dev
+# Optional custom route (do not orange-cloud the GitHub Pages apex):
+#   api.jprints3d.com/*  →  this Worker
+# See ../README.md for exact steps.
+
+# Set the CSV export token with:
+#   npx wrangler secret put EXPORT_TOKEN
+# Leave it unset to keep GET /export disabled. Do not put the secret in this file.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jprints3d-subscribers"
+# Replace after: npx wrangler d1 create jprints3d-subscribers
+database_id = "REPLACE_AFTER_CREATE"
+migrations_dir = "migrations"
