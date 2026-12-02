@@ -1,11 +1,9 @@
 # jprints3d.com email signup Worker.
-# Do not deploy until Jacob approves. database_id is a placeholder.
-
 name = "jprints3d-subscribe"
 main = "src/index.js"
 compatibility_date = "2025-11-01"
 
-# Workers.dev URL after deploy: https://jprints3d-subscribe.<subdomain>.workers.dev
+# Workers.dev URL: https://jprints3d-subscribe.denturistfinder.workers.dev
 # Optional custom route (do not orange-cloud the GitHub Pages apex):
 #   api.jprints3d.com/*  →  this Worker
 # See ../README.md for exact steps.
@@ -17,6 +15,5 @@ compatibility_date = "2025-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "jprints3d-subscribers"
-# Replace after: npx wrangler d1 create jprints3d-subscribers
-database_id = "REPLACE_AFTER_CREATE"
+database_id = "57a7c9e2-945b-475d-94ce-f2fe66b69f1f"
 migrations_dir = "migrations"

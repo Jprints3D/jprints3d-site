@@ -142,7 +142,7 @@ window.SITE = {
     heading: "Join the list",
     subtitle: "New builds and drops, straight to your inbox",
     buttonText: "Join",
-    endpoint: "",
+    endpoint: "https://jprints3d-subscribe.denturistfinder.workers.dev/subscribe",
     successMessage: "You're in! Thanks for joining.",
     existsMessage: "You're already on the list.",
     invalidMessage: "Please enter a valid email address.",
