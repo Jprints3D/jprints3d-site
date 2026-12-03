@@ -1,11 +1,11 @@
 {
   "platforms": {
     "youtube": {
-      "count": 9150,
-      "asOf": "2026-12-02",
+      "count": 9170,
+      "asOf": "2026-12-03",
       "label": "subscribers",
       "source": "YouTube channel page (public subscriber count, rounded by YouTube to 3 digits)",
-      "verified": "2026-12-02"
+      "verified": "2026-12-03"
     },
     "tiktok": {
       "count": 14600,
@@ -22,11 +22,11 @@
       "verified": "2026-11-27"
     },
     "facebook": {
-      "count": 12750,
-      "asOf": "2026-12-02",
+      "count": 12809,
+      "asOf": "2026-12-03",
       "label": "followers",
       "source": "Facebook page og:description (facebook.com/Jprints3D)",
-      "verified": "2026-12-02"
+      "verified": "2026-12-03"
     },
     "x": {
       "count": 5,
@@ -36,11 +36,11 @@
       "verified": "2026-11-27"
     },
     "threads": {
-      "count": 54,
-      "asOf": "2026-11-30",
+      "count": 55,
+      "asOf": "2026-12-03",
       "label": "followers",
       "source": "Threads profile page og:description (@jprints3dyt)",
-      "verified": "2026-11-30"
+      "verified": "2026-12-03"
     }
   }
 }
