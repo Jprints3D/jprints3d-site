@@ -12,7 +12,7 @@
       "asOf": "2026-11-29",
       "label": "followers",
       "source": "TikTok profile page (@jprints3dyt)",
-      "verified": "2026-11-29"
+      "verified": "2026-12-06"
     },
     "instagram": {
       "count": 11000,
@@ -22,11 +22,11 @@
       "verified": "2026-11-27"
     },
     "facebook": {
-      "count": 12859,
-      "asOf": "2026-12-05",
+      "count": 12893,
+      "asOf": "2026-12-06",
       "label": "followers",
       "source": "Facebook page og:description (facebook.com/Jprints3D)",
-      "verified": "2026-12-05"
+      "verified": "2026-12-06"
     },
     "x": {
       "count": 5,
@@ -36,11 +36,11 @@
       "verified": "2026-11-27"
     },
     "threads": {
-      "count": 55,
-      "asOf": "2026-12-03",
+      "count": 56,
+      "asOf": "2026-12-06",
       "label": "followers",
       "source": "Threads profile page og:description (@jprints3dyt)",
-      "verified": "2026-12-03"
+      "verified": "2026-12-06"
     }
   }
 }
