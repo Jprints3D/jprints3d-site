@@ -196,9 +196,9 @@ window.SITE = {
     },
     {
       enabled: true,
-      title: "Creality Official Store",
-      subtitle: "3D printers, scanners & materials",
-      url: "https://crealityofficialstore.sjv.io/c/6442236/2050362/25652",
+      title: "Creality Ender-3 V3 Mega",
+      subtitle: "Shop it on the Creality Official Store",
+      url: "https://crealityofficialstore.sjv.io/c/6442236/2050362/25652?u=https%3A%2F%2Fstore.creality.com%2Fproducts%2Fender-3-v3-mega-3d-printer",
       /* Official white logo from creality.com (images/header/creality-logo-white.svg) on a dark tile */
       image: "assets/partners/creality-logo-white.svg",
       imageAlt: "Creality",
