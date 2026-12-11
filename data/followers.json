@@ -1,11 +1,11 @@
 {
   "platforms": {
     "youtube": {
-      "count": 9270,
-      "asOf": "2026-12-08",
+      "count": 9280,
+      "asOf": "2026-12-10",
       "label": "subscribers",
       "source": "YouTube channel page (public subscriber count, rounded by YouTube to 3 digits)",
-      "verified": "2026-12-08"
+      "verified": "2026-12-10"
     },
     "tiktok": {
       "count": 14600,
@@ -19,7 +19,7 @@
       "asOf": "2026-11-27",
       "label": "followers",
       "source": "Instagram profile page og:description (@jprints3dyt; Instagram rounds the public number)",
-      "verified": "2026-11-27"
+      "verified": "2026-12-10"
     },
     "facebook": {
       "count": 12993,
@@ -29,11 +29,11 @@
       "verified": "2026-12-09"
     },
     "x": {
-      "count": 5,
-      "asOf": "2026-11-27",
+      "count": 6,
+      "asOf": "2026-12-10",
       "label": "followers",
       "source": "X profile page (@Jprints3D); uses the X API instead when an X_BEARER_TOKEN secret is set",
-      "verified": "2026-11-27"
+      "verified": "2026-12-10"
     },
     "threads": {
       "count": 56,
