@@ -96,28 +96,18 @@ window.SITE = {
       icon: "facebook"
     }
   ],
+  /* Single store-link card, shown near the top (after the vote card and latest Short, above the follow buttons).
+   * Set enabled:false to hide it. Draft products for later (add url + image once the store is public):
+   * Trap Jaw Inspired Cosplay Helmet $195, He-Man Inspired Cosplay Hair $95. */
   shop: {
-    enabled: false, // flip to true when the J Prints storefront is public
-    label: "Shop Helmets & Props",
+    enabled: true,
+    label: "Shop J Prints",
+    subtitle: "Made-to-order 3D-printed helmets & props",
     url: "https://j-prints-1754.myshopify.com",
-    subtitle: "Inspired helmets & props, made to order",
-    /* Only list live products. Leave images/urls blank until the store is public. */
-    products: [
-      {
-        name: "Trap Jaw Inspired Cosplay Helmet",
-        price: "$195",
-        url: "",
-        image: "",
-        imageAlt: ""
-      },
-      {
-        name: "He-Man Inspired Cosplay Hair",
-        price: "$95",
-        url: "",
-        image: "",
-        imageAlt: ""
-      }
-    ]
+    ctaLabel: "Shop", // small pill on the right
+    image: "assets/shop/jprints-monogram.svg", // 256px JP monogram (from brand logo-square.png, embedded in SVG), shown at 56px
+    imageAlt: "J Prints",
+    products: []
   },
   secondary: [
     {

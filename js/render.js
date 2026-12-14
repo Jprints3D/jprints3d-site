@@ -536,15 +536,28 @@
     if (!shop.enabled) return "";
     var html = "";
     if (shop.url && isSafeUrl(shop.url)) {
-      html += renderButton(
-        {
-          label: shop.label || "Shop Helmets & Props",
-          subtitle: shop.subtitle || "",
-          url: shop.url,
-          icon: "shop"
-        },
-        "btn-primary"
-      );
+      html +=
+        '<a class="card card-shop"' +
+        linkAttrs(shop.url) +
+        ">" +
+        (shop.image
+          ? '<img class="shop-logo" src="' +
+            attr(asset(shop.image)) +
+            '" alt="' +
+            escapeHtml(shop.imageAlt || "") +
+            '" width="56" height="56">'
+          : "") +
+        '<span class="card-copy"><span class="shop-title">' +
+        escapeHtml(shop.label || "Shop J Prints") +
+        "</span>" +
+        (shop.subtitle
+          ? '<span class="shop-sub">' + escapeHtml(shop.subtitle) + "</span>"
+          : "") +
+        "</span>" +
+        '<span class="shop-cta">' +
+        escapeHtml(shop.ctaLabel || "Shop") +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 5.3 19.9 12l-6.7 6.7-1.4-1.4 4.3-4.3H4v-2h12.1l-4.3-4.3 1.4-1.4z"/></svg></span>' +
+        "</a>";
     }
     var products = (shop.products || []).filter(function (p) {
       return p && p.name;
@@ -1007,8 +1020,8 @@
       '<div class="stack">' +
       renderVote(voteOn) +
       renderFeaturedShort() +
-      renderPrimaryPlatforms(followers) +
       renderShop() +
+      renderPrimaryPlatforms(followers) +
       secondary +
       renderSignup() +
       renderSection("Affiliates", site.affiliates, "btn-quiet") +
@@ -1059,7 +1072,7 @@
         "<p>Shop: <a" +
         linkAttrs(site.shop.url) +
         ">" +
-        escapeHtml(site.shop.label || "Shop Helmets & Props") +
+        escapeHtml(site.shop.label || "Shop J Prints") +
         "</a>. Inspired pieces, made to order.</p>";
     } else if (kit.shopNote) {
       extras += "<p>" + escapeHtml(kit.shopNote) + "</p>";
