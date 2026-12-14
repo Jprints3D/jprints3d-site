@@ -1,11 +1,11 @@
 name: Update follower counts
 
-# Refreshes data/followers.json once a day from public profile pages and commits
+# Refreshes data/followers.json every 5 days from public profile pages and commits
 # only when something changed (plus a weekly heartbeat). No API keys are needed.
 # Run it by hand: Actions tab -> "Update follower counts" -> Run workflow.
 on:
   schedule:
-    - cron: "23 13 * * *" # 13:23 UTC daily = 5:23 AM PST / 6:23 AM PDT
+    - cron: "23 13 */5 * *" # 13:23 UTC every 5 days (days 1, 6, 11, 16, 21, 26, 31) = 5:23 AM PST
   workflow_dispatch:
 
 permissions:
