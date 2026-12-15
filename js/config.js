@@ -103,7 +103,7 @@ window.SITE = {
     enabled: true,
     label: "Shop J Prints",
     subtitle: "Made-to-order 3D-printed helmets & props",
-    url: "https://j-prints-1754.myshopify.com",
+    url: "https://shop.jprints3d.com",
     ctaLabel: "Shop", // small pill on the right
     image: "assets/shop/jprints-monogram.svg", // 256px JP monogram (from brand logo-square.png, embedded in SVG), shown at 56px
     imageAlt: "J Prints",
