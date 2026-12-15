@@ -217,22 +217,6 @@ window.SITE = {
       image: "assets/partners/biqu.jpg",
       imageAlt: "BIQU build plates"
     },
-    {
-      title: "ARKA Super Glue",
-      subtitle: "3D printing super glue",
-      url: "https://link.amazon/B02BHwIcc",
-      /* Official blue wordmark from arka-biotech.de (fileadmin/Bilder/startseite/ARKA_logo_blau.png) on a light tile */
-      image: "assets/partners/arka-logo.png",
-      imageAlt: "ARKA",
-      imageTile: "light"
-    },
-    {
-      title: "SWA Sabers",
-      subtitle: "Buy 1 Get 2 Free",
-      url: "https://swasabers.com/?sca_ref=12430602.RqsC5GSdmNW9T",
-      image: "assets/partners/swa-sabers.png",
-      imageAlt: "SWA Sabers"
-    }
   ],
   footer: {
     disclaimer: "Helmets and props are inspired fan works and are not officially licensed.",
