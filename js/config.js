@@ -211,6 +211,14 @@ window.SITE = {
       imageTile: "light"
     },
     {
+      title: "R3D Filament",
+      subtitle: "Shop R3D filament on Amazon",
+      url: "https://www.amazon.com/s?k=R3D+filament&tag=jacobprints3d-20",
+      image: "assets/partners/r3d-logo.svg",
+      imageAlt: "R3D Filament",
+      imageTile: "light"
+    },
+    {
       title: "BIQU Build Plates",
       subtitle: "Build plates & heatbeds",
       url: "https://tidd.ly/4yWPdKS",
