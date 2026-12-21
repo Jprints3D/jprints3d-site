@@ -22,11 +22,11 @@
       "verified": "2026-12-19"
     },
     "facebook": {
-      "count": 13342,
-      "asOf": "2026-12-19",
+      "count": 13441,
+      "asOf": "2026-12-21",
       "label": "followers",
       "source": "Facebook page og:description (facebook.com/Jprints3D)",
-      "verified": "2026-12-19"
+      "verified": "2026-12-21"
     },
     "x": {
       "count": 6,
@@ -36,11 +36,11 @@
       "verified": "2026-12-17"
     },
     "threads": {
-      "count": 58,
-      "asOf": "2026-12-17",
+      "count": 61,
+      "asOf": "2026-12-21",
       "label": "followers",
       "source": "Threads profile page og:description (@jprints3dyt)",
-      "verified": "2026-12-17"
+      "verified": "2026-12-21"
     }
   }
 }
