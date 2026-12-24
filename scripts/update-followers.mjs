@@ -76,11 +76,16 @@ const PLATFORMS = {
     source: "YouTube channel page (public subscriber count, rounded by YouTube to 3 digits)",
     fetch: () =>
       tryAgents(
-        "https://www.youtube.com/channel/UCC-PZ5cq3LGdR3tXyv_yWpw",
+        "https://www.youtube.com/@Jprints3d",
         [BROWSER],
         (html) => {
           const m = html.match(/"content":"([\d.,]+[KMB]?) subscribers"/);
-          return m ? parseAbbrev(m[1]) : null;
+          if (m) return parseAbbrev(m[1]);
+          // YouTube moved the count into an accessibility label, e.g. "9.36 thousand subscribers, 227 videos".
+          const n = html.match(/"accessibilityLabel":"([\d.,]+)\s*(thousand|million|billion)?\s*subscribers/i);
+          if (!n) return null;
+          const suffix = { thousand: "K", million: "M", billion: "B" }[(n[2] || "").toLowerCase()] || "";
+          return parseAbbrev(n[1] + suffix);
         },
         { cookie: "CONSENT=YES+1; SOCS=CAI" }
       )
