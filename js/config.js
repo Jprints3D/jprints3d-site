@@ -213,7 +213,7 @@ window.SITE = {
     {
       title: "R3D Filament",
       subtitle: "Shop R3D filament on Amazon",
-      url: "https://www.amazon.com/s?k=R3D+filament&tag=jacobprints3d-20",
+      url: "https://www.amazon.com/s?k=R3D+filament&tag=jprints3d-20",
       image: "assets/partners/r3d-logo.svg",
       imageAlt: "R3D Filament",
       imageTile: "light"
