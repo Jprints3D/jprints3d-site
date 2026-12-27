@@ -71,9 +71,9 @@ window.SITE = {
     { name: "Threads", icon: "threads", url: "https://www.threads.net/@jprints3dyt" },
     { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/1277662328774748" }
   ],
-  /* Large follow buttons below the vote card, above Discord. Rendered in
-   * follower-count order (highest first). A stale or missing count is omitted
-   * from the button, but the button still shows. */
+  /* Large follow buttons below the vote card, above Shop J Prints. Always
+   * rendered in this order: YouTube, Instagram, TikTok, Facebook. A stale or
+   * missing count is omitted from the button, but the button still shows. */
   primary: [
     {
       label: "Watch on YouTube",
@@ -81,14 +81,14 @@ window.SITE = {
       icon: "youtube"
     },
     {
-      label: "Follow on TikTok",
-      url: "https://www.tiktok.com/@jprints3dyt",
-      icon: "tiktok"
-    },
-    {
       label: "Follow on Instagram",
       url: "https://www.instagram.com/jprints3dyt/",
       icon: "instagram"
+    },
+    {
+      label: "Follow on TikTok",
+      url: "https://www.tiktok.com/@jprints3dyt",
+      icon: "tiktok"
     },
     {
       label: "Follow on Facebook",
@@ -96,7 +96,7 @@ window.SITE = {
       icon: "facebook"
     }
   ],
-  /* Single store-link card, shown near the top (after the vote card and latest Short, above the follow buttons).
+  /* Single store-link card, shown below the four follow buttons and above Discord / Work with me.
    * Set enabled:false to hide it. Draft products for later (add url + image once the store is public):
    * Trap Jaw Inspired Cosplay Helmet $195, He-Man Inspired Cosplay Hair $95. */
   shop: {
