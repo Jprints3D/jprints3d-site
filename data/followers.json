@@ -1,7 +1,7 @@
 {
   "platforms": {
     "youtube": {
-      "count": 9420,
+      "count": 9430,
       "asOf": "2026-12-27",
       "label": "subscribers",
       "source": "YouTube channel page (public subscriber count, rounded by YouTube to 3 digits)",
@@ -15,14 +15,14 @@
       "verified": "2026-12-27"
     },
     "instagram": {
-      "count": 11140,
+      "count": 11141,
       "asOf": "2026-12-27",
       "label": "followers",
       "source": "Instagram profile page og:description (@jprints3dyt; Instagram rounds the public number)",
       "verified": "2026-12-27"
     },
     "facebook": {
-      "count": 13636,
+      "count": 13653,
       "asOf": "2026-12-27",
       "label": "followers",
       "source": "Facebook page og:description (facebook.com/Jprints3D)",
