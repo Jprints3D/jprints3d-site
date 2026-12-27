@@ -70,6 +70,63 @@ async function tryAgents(url, agents, parse, headers) {
   throw new Error(errors.join("; "));
 }
 
+
+/** Profile embed JSON for @jprints3dyt contains an exact followers_count.
+ *  The profile og:description only has Instagram's rounded public number ("11K"). */
+export function parseInstagramEmbed(html) {
+  const text = String(html);
+  const key = "followers_count";
+  let from = 0;
+  while (from < text.length) {
+    const i = text.indexOf(key, from);
+    if (i < 0) return null;
+    const before = text.slice(Math.max(0, i - 1200), i);
+    const after = text.slice(i, i + 48);
+    const n = after.match(/followers_count[^0-9]{1,8}(\d+)/);
+    if (n && before.includes("jprints3dyt")) return Number(n[1]);
+    from = i + key.length;
+  }
+  return null;
+}
+
+async function fetchInstagram() {
+  const errors = [];
+  try {
+    return await tryAgents("https://www.instagram.com/jprints3dyt/", CRAWLERS, (html) => {
+      const m = html.match(/og:description" content="([\d.,]+[KMB]?) Followers/i);
+      return m ? parseAbbrev(m[1]) : null;
+    });
+  } catch (e) {
+    errors.push("profile: " + e.message);
+  }
+  try {
+    return await tryAgents(
+      "https://www.instagram.com/jprints3dyt/embed/",
+      CRAWLERS,
+      parseInstagramEmbed
+    );
+  } catch (e) {
+    errors.push("embed: " + e.message);
+  }
+  const endpoint = process.env.INSTAGRAM_COUNT_URL;
+  if (endpoint) {
+    try {
+      const res = await fetch(endpoint, {
+        signal: AbortSignal.timeout(25000),
+        headers: { accept: "application/json" }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const json = await res.json();
+      const count = Number(json && json.count);
+      if (json && json.username === "jprints3dyt" && Number.isFinite(count) && count > 0) return count;
+      throw new Error("response had no jprints3dyt count");
+    } catch (e) {
+      errors.push("worker: " + e.message);
+    }
+  }
+  throw new Error(errors.join("; "));
+}
+
 const PLATFORMS = {
   youtube: {
     label: "subscribers",
@@ -103,11 +160,7 @@ const PLATFORMS = {
   instagram: {
     label: "followers",
     source: "Instagram profile page og:description (@jprints3dyt; Instagram rounds the public number)",
-    fetch: () =>
-      tryAgents("https://www.instagram.com/jprints3dyt/", CRAWLERS, (html) => {
-        const m = html.match(/og:description" content="([\d.,]+[KMB]?) Followers/i);
-        return m ? parseAbbrev(m[1]) : null;
-      })
+    fetch: () => fetchInstagram()
   },
   facebook: {
     label: "followers",
