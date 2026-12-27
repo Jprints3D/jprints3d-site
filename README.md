@@ -76,7 +76,7 @@ That serves `POST /subscribe` at [http://127.0.0.1:8787/subscribe](http://127.0.
 
 ## What is included
 
-Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, TikTok, Instagram and Facebook (sorted by follower count) → shop/products (when enabled) → Discord, Work with me (media kit) → email signup → Affiliates → My apps & sites (Levelwise, then 3DRanked) → footer.
+Layout order: profile → follower total → social icons (YouTube, TikTok, Instagram, X, Threads, Facebook) → Vote → optional Short → large follow buttons for YouTube, Instagram, TikTok and Facebook (fixed order) → shop/products (when enabled) → Discord, Work with me (media kit) → email signup → Affiliates → My apps & sites (Levelwise, then 3DRanked) → footer.
 
 X (`@Jprints3D`) and Threads (`@jprints3dyt`) are on this site even though they were missing from Beacons. The shop button is wired in config but hidden until the store is public. Follower-count pills, Beacons Subscribe, and Beacons branding are intentionally omitted.
 

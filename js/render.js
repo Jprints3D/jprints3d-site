@@ -264,21 +264,20 @@
     return '<nav class="socials" aria-label="Social profiles">' + items + "</nav>";
   }
 
-  /* Major-platform buttons, sorted by a fresh count when one exists. */
+  /* Major-platform buttons in the fixed config order. Fresh counts still show. */
   function renderPrimaryPlatforms(followers) {
     var counts = (followers && followers.byIcon) || {};
     var items = (site.primary || [])
       .filter(function (item) {
         return item && item.url && isSafeUrl(item.url);
       })
-      .map(function (item, index) {
+      .map(function (item) {
         var rec = item.icon ? counts[item.icon] : null;
         var copy = {
           label: item.label,
           url: item.url,
           icon: item.icon,
-          _count: rec && typeof rec.count === "number" ? rec.count : -1,
-          _index: index
+          _count: rec && typeof rec.count === "number" ? rec.count : -1
         };
         if (copy._count >= 0) {
           copy._display = compact(copy._count);
@@ -286,10 +285,6 @@
         }
         return copy;
       });
-    items.sort(function (a, b) {
-      if (b._count !== a._count) return b._count - a._count;
-      return a._index - b._index;
-    });
     return items
       .map(function (item) {
         var name = item.icon || "";

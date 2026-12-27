@@ -71,9 +71,9 @@ window.SITE = {
     { name: "Threads", icon: "threads", url: "https://www.threads.net/@jprints3dyt" },
     { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/1277662328774748" }
   ],
-  /* Large follow buttons below the vote card, above Shop J Prints. Rendered in
-   * follower-count order (highest first). A stale or missing count is omitted
-   * from the button, but the button still shows. */
+  /* Large follow buttons below the vote card, above Shop J Prints. Always
+   * rendered in this order: YouTube, Instagram, TikTok, Facebook. A stale or
+   * missing count is omitted from the button, but the button still shows. */
   primary: [
     {
       label: "Watch on YouTube",
@@ -81,14 +81,14 @@ window.SITE = {
       icon: "youtube"
     },
     {
-      label: "Follow on TikTok",
-      url: "https://www.tiktok.com/@jprints3dyt",
-      icon: "tiktok"
-    },
-    {
       label: "Follow on Instagram",
       url: "https://www.instagram.com/jprints3dyt/",
       icon: "instagram"
+    },
+    {
+      label: "Follow on TikTok",
+      url: "https://www.tiktok.com/@jprints3dyt",
+      icon: "tiktok"
     },
     {
       label: "Follow on Facebook",
