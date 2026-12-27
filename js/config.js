@@ -13,7 +13,7 @@ window.SITE = {
   themeColor: "#000000",
   /* Set this after creating a free Cloudflare Web Analytics beacon. */
   analytics: {
-    cloudflareToken: ""
+    cloudflareToken: "9c5add2ba7bf445f8c33d1b0799c0e38"
   },
   seo: {
     title: "Jprints3D | 3D Printed Helmets, Props & Cosplay",
