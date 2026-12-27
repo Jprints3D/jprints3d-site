@@ -1020,8 +1020,8 @@
       '<div class="stack">' +
       renderVote(voteOn) +
       renderFeaturedShort() +
-      renderShop() +
       renderPrimaryPlatforms(followers) +
+      renderShop() +
       secondary +
       renderSignup() +
       renderSection("Affiliates", site.affiliates, "btn-quiet") +
