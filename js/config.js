@@ -185,21 +185,21 @@ window.SITE = {
       imageAlt: "ELEGOO"
     },
     {
-      enabled: true,
-      title: "Creality Ender-3 V3 Mega",
-      subtitle: "Shop it on the Creality Official Store",
-      url: "https://store.creality.com/products/ender-3-v3-mega-3d-printer?utm_source=brand&utm_medium=kol&utm_campaign=jprints3dyt",
-      /* Official white logo from creality.com (images/header/creality-logo-white.svg) on a dark tile */
-      image: "assets/partners/creality-logo-white.svg",
-      imageAlt: "Creality",
-      imageTile: "dark"
-    },
-    {
       title: "Do3D",
       subtitle: "Amazing 3D files.",
       url: "https://joincheckmate.com/e/01m7zgd7asv4w41561hkb2d137",
       image: "assets/partners/do3d.png",
       imageAlt: "Do3D"
+    },
+    {
+      enabled: true,
+      title: "Creality Ender-3 V3 Mega",
+      subtitle: "Shop it on the Creality Official Store",
+      url: "https://crealityofficialstore.sjv.io/c/6442236/2050362/25652?u=https%3A%2F%2Fstore.creality.com%2Fproducts%2Fender-3-v3-mega-3d-printer",
+      /* Official white logo from creality.com (images/header/creality-logo-white.svg) on a dark tile */
+      image: "assets/partners/creality-logo-white.svg",
+      imageAlt: "Creality",
+      imageTile: "dark"
     },
     {
       title: "Flashforge 3D Printers",
